@@ -59,3 +59,13 @@
   untuk SRT Digital: fitur Fase 1/2, stack, instalasi, konfigurasi, operasional, dokumentasi.
 - Tambah `docs/16-demo-accounts.md`: kredensial akun demo, mode login, data demo, dan peringatan.
 - README hanya menautkan dokumen akun demo; rincian kredensial tidak ditulis di README.
+
+## 2026-12-09 - CR-03 Stabilisasi & CI
+- Sinkronisasi dokumen: Fase 1 & 2, Blade + Alpine.js (tanpa Livewire), 13 tabel,
+  layout `layouts/srt`, status multi-akun per KK ditunda ke Fase 3, dan PWA ditandai
+  belum diimplementasikan.
+- Tambah ADR-14 (Blade + Alpine, supersede ADR-06) dan perbarui indeks ADR.
+- `.env.example`: `APP_NAME="SRT Digital"`, locale `id`, default MySQL `srt`,
+  serta variabel identitas `SRT_RT`/`SRT_RW`/`SRT_KELURAHAN`/`SRT_KECAMATAN`/`SRT_CITY`.
+- Tambah GitHub Actions CI: test, Pint, view cache, dan build asset.
+- Tambah test eksekusi `srt:backup` (arsip zip, berkas privat, retensi).

@@ -1,4 +1,4 @@
-# 11 — Kriteria Penerimaan (Fase 1)
+# 11 — Kriteria Penerimaan (Fase 1 & 2)
 
 1. Warga register (KK) -> auto-login -> dialihkan `/verifikasi`; fitur lain terkunci.
 2. Register ditolak bila `no_kk` sudah terdaftar.

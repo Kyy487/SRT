@@ -4,7 +4,8 @@ Aksesibilitas: target sentuh >= 48x48dp; kontras teks WCAG AA; label form ekspli
 status badge berteks (bukan warna saja); paginasi 15/halaman.
 
 ## Layout
-- `layouts/app` (warga & pengurus) + `layouts/guest` (login/register/verify publik).
+- `layouts/srt` (warga & pengurus) + `layouts/guest` (login/register/verify publik).
+- `layouts/app` hanya untuk halaman profil Breeze yang tersisa.
 - Navigasi: Dashboard, Keluarga, Surat, Kalender, Pengumuman; menu Admin (pengurus).
 
 ## Halaman Warga
@@ -37,11 +38,10 @@ status badge berteks (bukan warna saja); paginasi 15/halaman.
 
 ## Komponen
 - `status-badge` (teks + warna), `card`, `empty-state`, `form-field`, `flash`.
-- Livewire: `LetterForm`, `KependudukanFilter` (opsional).
+- Interaksi ringan memakai Alpine.js; tidak ada komponen Livewire.
 
-## PWA
-- `manifest.webmanifest` (name, icons, theme-color, display=standalone).
-- Service worker minimal (shell cache) — best effort.
+## PWA (Fase 3, belum diimplementasikan)
+- Manifest dan service worker belum tersedia; ditunda bersama offline cache.
 
 ## Halaman Fase 2
 - Warga: `/pengaduan` (daftar + status), `/pengaduan/create` (kategori, foto opsional,

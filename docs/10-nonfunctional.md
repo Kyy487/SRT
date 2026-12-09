@@ -14,7 +14,7 @@
 ## Kinerja ringan
 - PDF generation sinkron (volumen rendah).
 - Tidak memakai queue/redis di MVP.
-- Client-side image compression = Fase 2 (opsional sekarang).
+- Client-side image compression belum diimplementasikan (ditunda).
 
 ## Hardening Operasional (CR-02)
 - Security headers global pada respons web; HSTS saat HTTPS; URL dipaksa HTTPS di produksi.

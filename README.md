@@ -142,6 +142,9 @@ php artisan srt:backup           # create a database + private files backup
 php artisan srt:dues:recalculate # rebuild dues totals from verified payments
 ```
 
+CI runs on every push and pull request to `main` via `.github/workflows/ci.yml`.
+CI menjalankan test, Pint, view cache, dan build asset pada setiap push/PR ke `main`.
+
 Run the scheduler in production with cron:
 Jalankan scheduler di produksi dengan cron:
 

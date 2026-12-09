@@ -32,6 +32,12 @@
 - `php artisan srt:dues:recalculate` menghitung ulang `paid_amount` dan status tagihan
   dari pembayaran berstatus `verified` (idempoten).
 
+## CI
+- GitHub Actions `.github/workflows/ci.yml` berjalan pada push/PR ke `main`.
+- Langkah: `composer install`, `php artisan test`, `vendor/bin/pint --test`,
+  `php artisan view:cache`, `npm ci`, dan `npm run build`.
+- Test memakai SQLite `:memory:` dari `phpunit.xml`; tidak membutuhkan service MySQL.
+
 ## Monitoring
 - Health endpoint Laravel: `GET /up`.
 - Scheduler butuh satu cron di server: `* * * * * php artisan schedule:run`.

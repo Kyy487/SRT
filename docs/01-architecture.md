@@ -1,4 +1,4 @@
-# 01 — Arsitektur
+# 01 - Arsitektur
 
 ## Stack & Versi
 | Komponen | Pilihan |
@@ -6,46 +6,54 @@
 | Bahasa | PHP 8.4.x |
 | Framework | Laravel 12 |
 | UI | Blade + Tailwind (Breeze) |
-| Interaktif | Livewire 3 (selektif) |
+| Interaktif | Alpine.js (selektif, via Vite) |
 | DB | MySQL 8 (`srt`) |
 | Asset | Vite + Node |
 | TZ / Locale | `Asia/Jakarta` / `id` |
 
 ## Layer
 ```
-Route -> [web | auth | verified | role:pengurus] -> Controller / Livewire
+Route -> [web | auth | verified | role:pengurus] -> Controller
       -> FormRequest (validasi) -> Service (domain) -> Model -> MySQL / Storage -> Blade
 ```
 
 Aturan:
 - Controller tipis; logika domain di `app/Services`.
-- Mutasi status (verifikasi, surat, perubahan data) hanya lewat Service.
-- Otorisasi lewat Policy (`LetterPolicy`, `FamilyPolicy`, `DataUpdateRequestPolicy`).
-- Livewire hanya untuk form/filter dinamis; sisanya Blade CRUD.
+- Mutasi status (verifikasi, surat, perubahan data, pengaduan, iuran) hanya lewat Service.
+- Otorisasi lewat Policy (`LetterRequestPolicy`, `FamilyPolicy`, `DataUpdateRequestPolicy`, `ComplaintPolicy`, `DuesBillPolicy`, `DuesPaymentPolicy`).
+- Interaksi ringan memakai Alpine.js; tanpa Livewire/SPA.
 
 ## Struktur Folder (inti)
 ```
 app/
+  Console/Commands/ BackupCommand, RecalculateDuesCommand
   Enums/          Role, Jabatan, VerificationStatus, OccupancyStatus, Gender,
                   Relationship, ChangeType, RequestStatus, LetterType, LetterStatus,
-                  EventCategory, AnnouncementPriority
+                  EventCategory, AnnouncementPriority,
+                  ComplaintCategory, ComplaintStatus,
+                  DuesType, DuesFrequency, DuesBillStatus, DuesPaymentStatus
   Http/
-    Controllers/  Auth, Warga, Admin
-    Middleware/   EnsureVerified, EnsureRole
+    Controllers/  Auth, Warga, Admin, PublicVerify, Verification
+    Middleware/   EnsureVerified, EnsureRole, SecurityHeaders
     Requests/
-  Models/
+  Models/         User, Family, FamilyMember, DataUpdateRequest, LetterRequest,
+                  LetterSequence, Event, Announcement,
+                  Complaint, ComplaintUpdate, DuesBill, DuesPayment, ActivityLog
   Policies/
   Services/       EligibilityService, VerificationService, LetterNumberService,
                   LetterWorkflowService, LetterPdfService, QrCodeService,
-                  AgeCategory, FamilyExportService, DataUpdateApplyService
-resources/views/  warga/ admin/ auth/ verification/ layouts/ components/
+                  AgeCategory, FamilyExportService, DataUpdateApplyService,
+                  ComplaintService, DuesBillingService, DuesPaymentService,
+                  DuesExportService, ActivityLogger
+resources/views/  warga/ admin/ auth/ verification/ layouts/ components/ pdf/ public/
 docs/
 ```
 
 ## Middleware
-- `auth` — Laravel default.
-- `verified` — `EnsureVerified`: hanya `users.verification_status = approved`.
-- `role:pengurus` — `EnsureRole`.
+- `auth` - Laravel default.
+- `verified` - `EnsureVerified`: hanya `users.verification_status = approved`.
+- `role:pengurus` - `EnsureRole`.
+- `SecurityHeaders` - header keamanan pada grup `web`.
 
 Urutan aplikasi: `web, auth, verified, role:...`.
 
@@ -57,10 +65,11 @@ SRT_RW=10
 SRT_KELURAHAN=...
 SRT_KECAMATAN=...
 SRT_CITY=...
+SRT_DUES_* / SRT_BACKUP_KEEP / SRT_MYSQLDUMP_PATH
 ```
 
 ## Penyimpanan
-- Disk `local` (privat): lampiran surat, bukti perubahan data, foto verifikasi, PDF terbit.
+- Disk `local` (privat): lampiran surat, bukti perubahan data, foto verifikasi, PDF terbit, foto pengaduan, bukti bayar iuran, backup.
 - Disk `public` + `storage:link`: hanya aset statis/PWA.
 
 ## Keputusan Arsitektur (ADR)
@@ -69,10 +78,14 @@ SRT_CITY=...
 | ADR-01 | Monolith Laravel Blade (bukan SPA/REST) |
 | ADR-02 | MySQL (bukan PostgreSQL) |
 | ADR-03 | Auth sesi web (bukan JWT) |
-| ADR-04 | 8 tabel inti; verifikasi via `data_update_requests.payload_json` |
+| ADR-04 | 8 tabel Fase 1 + 5 tabel Fase 2; verifikasi via `data_update_requests.payload_json` |
 | ADR-05 | Berkas sensitif disk privat |
-| ADR-06 | Livewire selektif |
+| ADR-06 | Livewire selektif (superseded oleh ADR-14) |
 | ADR-07 | Nomor surat via `letter_sequences` + `lockForUpdate` |
 | ADR-08 | QR = token opaque, validasi publik |
 | ADR-09 | Verifikasi akun gate wajib sebelum fitur |
 | ADR-10 | `users.member_id` UNIQUE ditautkan saat approve; 1 akun/KK via validasi |
+| ADR-11 | Pengaduan warga + timeline status |
+| ADR-12 | Iuran manual, verifikasi bukti, pembayaran sebagian |
+| ADR-13 | Audit log + backup operasional minimal |
+| ADR-14 | Blade + Alpine.js, tanpa Livewire |

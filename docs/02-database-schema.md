@@ -1,6 +1,6 @@
 # 02 — Skema Database (MySQL 8)
 
-InnoDB, utf8mb4. 8 tabel inti.
+InnoDB, utf8mb4. 13 tabel: 8 tabel inti Fase 1 + 5 tabel Fase 2 (CR-02).
 
 ## ERD
 ```
@@ -13,12 +13,22 @@ family_members 1---N letter_requests (nullable)
 users    1---N events
 users    1---N announcements
 letter_sequences (independen)
+families 1---N complaints
+users    1---N complaints (reported_by)
+complaints 1---N complaint_updates
+users    1---N complaint_updates (actor_id)
+families 1---N dues_bills
+dues_bills 1---N dues_payments
+users    1---N dues_payments (verified_by, nullable)
+users    1---N activity_logs (actor_id, nullable)
 ```
 
 ## Urutan Migrasi
 ```
 families -> family_members -> users -> data_update_requests
          -> letter_sequences -> letter_requests -> events -> announcements
+         -> complaints -> complaint_updates -> dues_bills -> dues_payments
+         -> activity_logs
 ```
 (`users` dibuat setelah `family_members` karena FK `member_id`.)
 
@@ -165,7 +175,8 @@ CREATE TABLE announcements (
 ## Catatan
 - NIK/No.KK plaintext (enkripsi = Fase 3).
 - Kategori usia dihitung dari `birth_date`, bukan kolom.
-- `users.family_id` TIDAK unik; 1 akun/KK ditegakkan di FormRequest/Service.
+- `users.family_id` TIDAK unik, tetapi 1 akun/KK ditegakkan di FormRequest/Service.
+- Multi-akun per KK ditunda ke Fase 3 dan belum diimplementasikan.
 - `member_id` NULL selama belum `approved`; UNIQUE mengizinkan banyak NULL.
 
 ## DDL Tambahan CR-02 (Fase 2)
