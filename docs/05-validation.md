@@ -1,0 +1,102 @@
+# 05 — Kontrak Validasi
+
+Semua pesan berbahasa Indonesia. File divalidasi mime + ukuran.
+
+## Register (`RegisterRequest`)
+| Field | Aturan |
+|---|---|
+| no_kk | required, digits:16, unique:families,no_kk (pesan: "KK sudah memiliki akun") |
+| head_of_family_name | required, string, max:150 |
+| address_block | required, string, max:100 |
+| occupancy_status | required, in:tetap,kontrak,kos |
+| name | required, string, max:150 |
+| email | required, email, max:150, unique:users,email |
+| phone_whatsapp | required, regex:/^628[0-9]{8,13}$/, unique:users,phone_whatsapp |
+| password | required, confirmed, min:8 |
+
+Register membuat `families` + `users` (role=warga, verification_status=unverified, member_id=null). Auto-login.
+
+## Login (`LoginRequest`)
+| Field | Aturan |
+|---|---|
+| mode | required, in:email,kk |
+| email | required_if:mode,email, email |
+| no_kk | required_if:mode,kk, digits:16 |
+| nik | required_if:mode,kk, digits:16 |
+| password | required, string |
+| remember | nullable, boolean |
+
+## Verifikasi (`SubmitVerificationRequest`)
+| Field | Aturan |
+|---|---|
+| ktp_nik | required, digits:16 |
+| ktp_gender | required, in:L,P |
+| ktp_birth_date | required, date, before:today |
+| ktp_relationship | required, in:kepala_keluarga,istri,anak,famili_lain |
+| kk_photo | required, image, mimes:jpg,jpeg,png, max:5120 |
+| ktp_photo | required, image, mimes:jpg,jpeg,png, max:5120 |
+
+Aturan bisnis: `EligibilityService::isEligible(birth_date, relationship)`; gagal -> 422
+"Belum memenuhi syarat verifikasi (harus >=17 tahun atau sudah menikah)."
+
+Tolak verifikasi: `admin_notes` required, max:1000.
+
+## Pengajuan Perubahan Data (`StoreDataUpdateRequest`)
+| Field | Aturan |
+|---|---|
+| change_type | required, in:kelahiran,kematian,pindah,ubah_data |
+| payload.description | required, string, max:2000 |
+| supporting_doc | required, file, mimes:jpg,jpeg,png,pdf, max:5120 |
+
+(Nilai `verifikasi` TIDAK boleh dipilih via form ini.)
+
+## Pengajuan Surat (`StoreLetterRequest`)
+| Field | Aturan |
+|---|---|
+| letter_type | required, in:domisili,ktp_kk,skck,usaha,kematian |
+| family_member_id | nullable, exists:family_members,id, milik family user |
+| purpose_description | required, string, max:1000 |
+| attachment | required, file, mimes:jpg,jpeg,png,pdf, max:5120 |
+
+Tolak surat: `rejection_reason` required, max:1000.
+
+## Agenda (`EventRequest`)
+| Field | Aturan |
+|---|---|
+| title | required, max:150 |
+| category | required, in:kerja_bakti,rapat,sampah,posyandu,bansos |
+| description | nullable, max:2000 |
+| location | required, max:150 |
+| start_time | required, date |
+| end_time | required, date, after:start_time |
+
+## Pengumuman (`AnnouncementRequest`)
+| Field | Aturan |
+|---|---|
+| title | required, max:150 |
+| content | required, string |
+| priority | required, in:normal,penting,darurat |
+| published_at | nullable, date |
+
+## Pengaduan (`StoreComplaintRequest`)
+- `category`: required, `Rule::enum(ComplaintCategory)`; `title`: required string max 150;
+  `description`: required string max 2000.
+- `photo`: nullable image mimes jpg/jpeg/png max 5120 KB.
+- `latitude`: nullable numeric -90..90; `longitude`: nullable numeric -180..180;
+  keduanya harus diisi berpasangan (validator after).
+- `location_text`: nullable string max 150.
+
+## Ubah Status Pengaduan (`UpdateComplaintStatusRequest`)
+- `status`: required in `diproses|selesai|ditolak`; transisi tetap dicek service.
+- `note`: nullable string max 1000, wajib bila `status=ditolak`.
+
+## Generate Iuran (`GenerateDuesRequest`)
+- `type`: required enum; `frequency`: required enum; `period_start`: required date.
+- `amount`: nullable integer 1..100000000 (kosong = nominal default).
+- `due_date`: nullable date >= `period_start` (kosong = akhir periode).
+
+## Bayar Iuran (`StoreDuesPaymentRequest`)
+- `paid_amount`: required integer min 1; batas atas sisa tagihan dicek service (lock).
+- `paid_at`: required date <= hari ini.
+- `proof`: required file mimes jpg/jpeg/png/pdf max 5120 KB.
+- Satu `pending` per tagihan; tagihan lunas tidak dapat dibayar (policy + service).

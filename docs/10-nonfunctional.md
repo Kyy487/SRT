@@ -1,0 +1,28 @@
+# 10 — Non-Fungsional (MVP)
+
+- HTTPS/TLS di produksi; dev Laragon via HTTP.
+- CSRF aktif; mass-assignment dijaga `$fillable`.
+- Eager loading relasi di list (hindari N+1); index pada kolom filter/sort.
+- Otorisasi di setiap endpoint (middleware + policy); validasi server-side wajib.
+- File privat via disk `local`; tanpa URL publik langsung.
+- Autentikasi sesi web (Laravel guard) + rate limit login.
+- Bahasa UI: Indonesia.
+- Paginasi 15/halaman.
+- Waktu: `Asia/Jakarta`.
+- Aksesibilitas: target >=48dp, kontras WCAG AA, label form.
+
+## Kinerja ringan
+- PDF generation sinkron (volumen rendah).
+- Tidak memakai queue/redis di MVP.
+- Client-side image compression = Fase 2 (opsional sekarang).
+
+## Hardening Operasional (CR-02)
+- Security headers global pada respons web; HSTS saat HTTPS; URL dipaksa HTTPS di produksi.
+- Rate limit `throttle:20,1` pada POST pengaduan dan pembayaran iuran.
+- Audit trail `activity_logs` untuk verifikasi akun, perubahan data, surat, pengaduan,
+  iuran, dan generate tagihan; menyimpan IP dan properties JSON.
+- Backup harian 02:00 (`srt:backup`): dump MySQL (mysqldump) atau salin SQLite,
+  dikemas zip bersama berkas privat; retensi default 7.
+- Perintah pemeliharaan `srt:dues:recalculate` untuk membangun ulang `paid_amount`
+  dan status tagihan dari pembayaran terverifikasi.
+- Health check `/up` tersedia untuk monitoring.

@@ -1,0 +1,55 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# Dependencies
+/vendor
+/node_modules
+
+# Frontend build artifacts
+/public/build
+/public/hot
+/public/storage
+
+# Laravel runtime
+/storage/*.key
+/storage/pail
+/bootstrap/cache/*.php
+
+# SQLite databases
+/database/*.sqlite
+/database/*.sqlite-journal
+/database/*.sqlite-wal
+/database/*.sqlite-shm
+
+# Private uploads & backups (also protected by nested .gitignore files)
+/storage/app/private/*
+!/storage/app/private/.gitignore
+/storage/app/backups
+
+# Logs, caches, coverage
+*.log
+/.phpunit.cache
+/.phpunit.result.cache
+/coverage
+
+# IDE / editor
+/.fleet
+/.idea
+/.nova
+/.phpstorm.meta.php
+/.vscode
+/.zed
+.phpactor.json
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local tooling
+/auth.json
+Homestead.json
+Homestead.yaml
