@@ -90,13 +90,34 @@ Tolak surat: `rejection_reason` required, max:1000.
 - `status`: required in `diproses|selesai|ditolak`; transisi tetap dicek service.
 - `note`: nullable string max 1000, wajib bila `status=ditolak`.
 
+## Lapor Tamu (`StoreGuestReportRequest`)
+- `guest_name`: required string max 150; `guest_phone`: required regex `/^628[0-9]{8,13}$/`.
+- `guest_count`: required integer 1..20; `guest_address`: required string max 255;
+  `purpose`: required string max 150.
+- `visit_at`: required date, tidak boleh sebelum hari ini; `leave_at`: nullable date,
+  harus setelah `visit_at`.
+- `vehicle_plate`: nullable string max 15; `notes`: nullable string max 1000.
+
+## Batal/Ubah Status Tamu
+- Warga `CancelGuestReportRequest`: `note` required string max 1000.
+- Pengurus `UpdateGuestReportStatusRequest`: `status` required in `selesai|dibatalkan`;
+  `note` nullable max 1000, wajib bila `status=dibatalkan`; transisi tetap dicek service.
+
 ## Generate Iuran (`GenerateDuesRequest`)
 - `type`: required enum; `frequency`: required enum; `period_start`: required date.
 - `amount`: nullable integer 1..100000000 (kosong = nominal default).
 - `due_date`: nullable date >= `period_start` (kosong = akhir periode).
+
 
 ## Bayar Iuran (`StoreDuesPaymentRequest`)
 - `paid_amount`: required integer min 1; batas atas sisa tagihan dicek service (lock).
 - `paid_at`: required date <= hari ini.
 - `proof`: required file mimes jpg/jpeg/png/pdf max 5120 KB.
 - Satu `pending` per tagihan; tagihan lunas tidak dapat dibayar (policy + service).
+
+## Filter Analitik (CR-05)
+- `period`: opsional, nilai yang diterima `month|quarter|year`.
+- Nilai kosong/tidak dikenal fallback ke `month` (tanpa error).
+- Rentang: `month` = awal-akhir bulan berjalan, `quarter` = 3 bulan termasuk bulan berjalan,
+  `year` = awal-akhir tahun berjalan.
+- Tidak ada mutasi data; hanya agregasi baca.

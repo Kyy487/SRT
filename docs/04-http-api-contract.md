@@ -64,6 +64,7 @@ Mode B resolve: `families.no_kk` -> `family_members.nik` -> `users.member_id`.
 | Method | Path | Body/Query | Sukses | Error |
 |---|---|---|---|---|
 | GET | `/admin/dashboard` | – | HTML metrik ringkas | – |
+| GET | `/admin/analitik` | period? (`month|quarter|year`) | HTML agregat + filter periode | 403 (bukan pengurus) |
 | GET | `/admin/kependudukan` | q, occupancy, category(balita/lansia/bansos) | HTML tabel | – |
 | GET | `/admin/kependudukan/export` | filter sama | `text/csv` | – |
 | GET | `/admin/perubahan` | – | HTML list (non-verifikasi) | – |
@@ -87,6 +88,8 @@ Mode B resolve: `families.no_kk` -> `family_members.nik` -> `users.member_id`.
 - `GET /pengaduan/{pengaduan}`, `GET /pengaduan/{pengaduan}/foto`.
 - `GET /iuran`, `GET /iuran/{tagihan}`, `POST /iuran/{tagihan}/bayar` (throttle 20/menit).
 - `GET /iuran/pembayaran/{pembayaran}/bukti`.
+- `GET /tamu`, `GET /tamu/create`, `POST /tamu` (throttle 20/menit), `GET /tamu/{tamu}`,
+  `POST /tamu/{tamu}/batal` (wajib `note`).
 
 ## Pengurus - Pengaduan, Iuran & Aktivitas (auth, verified, role:pengurus)
 - `GET /admin/pengaduan`, `GET /admin/pengaduan/{pengaduan}`,
@@ -97,8 +100,12 @@ Mode B resolve: `families.no_kk` -> `family_members.nik` -> `users.member_id`.
   `POST /admin/iuran/pembayaran/{pembayaran}/reject`,
   `GET /admin/iuran/pembayaran/{pembayaran}/bukti`.
 - `GET /admin/aktivitas` (filter `action`, `q`).
+- `GET /admin/tamu` (filter `status`, `date`, `q`), `GET /admin/tamu/export` (CSV filter sama),
+  `GET /admin/tamu/{tamu}`, `POST /admin/tamu/{tamu}/status` (`selesai|dibatalkan`; alasan
+  wajib saat `dibatalkan`).
 
 ## Perilaku
 - Validasi gagal -> redirect back + errors; pelanggaran policy -> 403.
 - Aksi verifikasi/tolak/ubah status -> redirect back dengan flash `status`.
 - Bukti/foto tidak ada di disk -> 404.
+- Laporan tamu: status final tidak dapat diubah; pembatalan tanpa `note` -> 422.

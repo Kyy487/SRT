@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Warga;
 
 use App\Enums\ComplaintStatus;
 use App\Enums\DuesBillStatus;
+use App\Enums\GuestReportStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
 use App\Models\Complaint;
 use App\Models\DuesBill;
 use App\Models\Event;
+use App\Models\GuestReport;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -27,6 +29,11 @@ class DashboardController extends Controller
             ->whereNotIn('status', [ComplaintStatus::Selesai, ComplaintStatus::Ditolak])
             ->count();
 
+        $todayGuests = GuestReport::where('family_id', $user->family_id)
+            ->whereDate('visit_at', today())
+            ->where('status', GuestReportStatus::Dilaporkan)
+            ->count();
+
         return view('warga.dashboard', [
             'user' => $user,
             'family' => $user->family,
@@ -35,6 +42,7 @@ class DashboardController extends Controller
             'announcements' => Announcement::published()->latest('published_at')->take(3)->get(),
             'totalOutstanding' => $totalOutstanding,
             'openComplaints' => $openComplaints,
+            'todayGuests' => $todayGuests,
         ]);
     }
 }

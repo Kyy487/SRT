@@ -69,3 +69,29 @@
   serta variabel identitas `SRT_RT`/`SRT_RW`/`SRT_KELURAHAN`/`SRT_KECAMATAN`/`SRT_CITY`.
 - Tambah GitHub Actions CI: test, Pint, view cache, dan build asset.
 - Tambah test eksekusi `srt:backup` (arsip zip, berkas privat, retensi).
+
+## 2026-12-09 - CR-04 Lapor Tamu (Fase 3)
+- Tambah tabel `guest_reports`, enum `GuestReportStatus`, model/factory, relasi `Family`/`User`.
+- Warga dapat membuat laporan tamu (nama, telepon `628...`, jumlah, alamat/asal, tujuan,
+  jadwal kunjungan/pulang, kendaraan, catatan) dan membatalkan selama `dilaporkan` dengan alasan.
+- Pengurus dapat melihat semua laporan, filter status/tanggal/kata kunci, mengubah status
+  `selesai|dibatalkan`, dan mengekspor CSV.
+- Tambah `GuestReportService` (transaksi + `lockForUpdate`), `GuestReportExportService`,
+  `GuestReportPolicy`, FormRequest, controller warga/admin, route, navigasi, dan view.
+- Dashboard warga/pengurus menampilkan kartu “Tamu Hari Ini”; badge status diperluas.
+- Data demo: laporan tamu hari ini, besok, dan dibatalkan; dokumentasi `00-06`, `09`, `11`,
+  `13`, `14`, `15`, `16`, README, dan ADR-15 diperbarui.
+- Tes: +11 feature test (`GuestReportFlowTest`); `php artisan test` 66 lulus
+  (226 assertions), `pint` bersih, `view:cache`/`view:clear` OK, `npm run build` OK.
+
+## 2026-12-09 - CR-05 Dashboard Analitik (Fase 3)
+- Tambah `/admin/analitik` untuk pengurus dengan filter `bulan ini|3 bulan terakhir|tahun ini`.
+- Ringkasan kependudukan: KK, anggota hidup, penerima bansos, sebaran hunian, kelompok usia.
+- Rekap surat per status/jenis, iuran (tagihan/terbayar/tunggakan/tingkat koleksi),
+  pengaduan per status/kategori, serta tamu per status dan tren per hari/bulan.
+- Tambah `AnalyticsService`, `Admin\AnalyticsController`, view, route, navigasi, dan
+  `AnalyticsTest`. Tidak ada tabel baru; agregasi read-only memakai data existing.
+- Data demo tidak berubah; dokumentasi `00-06`, `09`, `11`, `13`, `14`, README,
+  dan ADR-16 diperbarui.
+- Tes: +4 feature test; `php artisan test` 70 lulus (244 assertions), `pint` bersih,
+  `view:cache` OK, `npm run build` OK.

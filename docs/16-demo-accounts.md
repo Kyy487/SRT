@@ -30,6 +30,7 @@ Catatan: akun `pending@srt.test` tidak memiliki `member_id`, sehingga tidak dapa
 - Tagihan iuran bulanan `sampah` dan `kas` untuk seluruh KK, plus satu tagihan `sampah` bulan sebelumnya per KK.
 - Contoh pembayaran iuran: terverifikasi sebagian, pending, ditolak, dan lunas.
 - Pengaduan contoh pada status `baru`, `diproses`, `selesai`, dan `ditolak`.
+- Laporan tamu contoh: satu tamu hari ini, satu jadwal besok, dan satu dibatalkan.
 - Pengajuan surat selesai (nomor + QR) dan surat menunggu verifikasi.
 - Pengajuan perubahan data kelahiran yang masih pending.
 - Agenda kegiatan, pengumuman, dan log aktivitas contoh.

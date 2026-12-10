@@ -1,4 +1,4 @@
-# 11 — Kriteria Penerimaan (Fase 1 & 2)
+# 11 — Kriteria Penerimaan (Fase 1, 2 & 3)
 
 1. Warga register (KK) -> auto-login -> dialihkan `/verifikasi`; fitur lain terkunci.
 2. Register ditolak bila `no_kk` sudah terdaftar.
@@ -31,3 +31,22 @@
     mengubah tunggakan dan warga dapat mengirim ulang.
 25. Export CSV iuran sesuai filter; total tunggakan per KK benar; `srt:dues:recalculate`
     membangun ulang tagihan; security headers hadir; perintah `srt:backup` terdaftar.
+
+## Kriteria Tambahan Fase 3 (CR-04)
+26. Warga membuat laporan tamu valid -> tersimpan `dilaporkan`, terhubung ke KK + pelapor.
+27. Telepon bukan format `628...` -> 422; `visit_at` masa lalu -> 422; `leave_at`
+    sebelum `visit_at` -> 422.
+28. Warga lain tidak dapat melihat laporan tamu KK lain (403).
+29. Warga pemilik KK dapat membatalkan selama `dilaporkan` (wajib alasan); status final
+    tidak dapat dibatalkan (403).
+30. Pengurus melihat semua laporan, filter status/tanggal/kata kunci, dan export CSV.
+31. Pengurus `dilaporkan -> selesai`; `dilaporkan -> dibatalkan` wajib alasan; transisi
+    dari status final ditolak.
+32. Dashboard warga/pengurus menghitung “Tamu Hari Ini” dan navigasi Tamu berfungsi.
+
+## Kriteria Tambahan Fase 3 (CR-05)
+33. Pengurus dapat membuka `/admin/analitik`; warga mendapat 403.
+34. Filter periode `month|quarter|year` bekerja; nilai tidak sah jatuh ke `month`.
+35. Ringkasan menampilkan KK, anggota hidup, bansos, hunian, usia, surat, iuran,
+    pengaduan, dan tamu sesuai rentang periode.
+36. Tidak ada tabel baru; agregasi hanya baca dan tidak mengubah data transaksi.

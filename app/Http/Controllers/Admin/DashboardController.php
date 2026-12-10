@@ -6,6 +6,7 @@ use App\Enums\ChangeType;
 use App\Enums\ComplaintStatus;
 use App\Enums\DuesBillStatus;
 use App\Enums\DuesPaymentStatus;
+use App\Enums\GuestReportStatus;
 use App\Enums\LetterStatus;
 use App\Enums\RequestStatus;
 use App\Enums\Role;
@@ -16,6 +17,7 @@ use App\Models\DuesBill;
 use App\Models\DuesPayment;
 use App\Models\Family;
 use App\Models\FamilyMember;
+use App\Models\GuestReport;
 use App\Models\LetterRequest;
 use App\Models\User;
 use Illuminate\View\View;
@@ -41,6 +43,8 @@ class DashboardController extends Controller
             'pendingLetters' => LetterRequest::where('status', LetterStatus::MenungguVerifikasi)->count(),
             'pendingComplaints' => Complaint::where('status', ComplaintStatus::Baru)->count(),
             'pendingDuesPayments' => DuesPayment::where('status', DuesPaymentStatus::Pending)->count(),
+            'todayGuests' => GuestReport::whereDate('visit_at', today())
+                ->where('status', GuestReportStatus::Dilaporkan)->count(),
             'unpaidTotal' => $unpaidTotal,
         ]);
     }

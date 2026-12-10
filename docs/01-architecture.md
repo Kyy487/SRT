@@ -19,8 +19,8 @@ Route -> [web | auth | verified | role:pengurus] -> Controller
 
 Aturan:
 - Controller tipis; logika domain di `app/Services`.
-- Mutasi status (verifikasi, surat, perubahan data, pengaduan, iuran) hanya lewat Service.
-- Otorisasi lewat Policy (`LetterRequestPolicy`, `FamilyPolicy`, `DataUpdateRequestPolicy`, `ComplaintPolicy`, `DuesBillPolicy`, `DuesPaymentPolicy`).
+- Mutasi status (verifikasi, surat, perubahan data, pengaduan, iuran, laporan tamu) hanya lewat Service.
+- Otorisasi lewat Policy (`LetterRequestPolicy`, `FamilyPolicy`, `DataUpdateRequestPolicy`, `ComplaintPolicy`, `DuesBillPolicy`, `DuesPaymentPolicy`, `GuestReportPolicy`).
 - Interaksi ringan memakai Alpine.js; tanpa Livewire/SPA.
 
 ## Struktur Folder (inti)
@@ -31,20 +31,22 @@ app/
                   Relationship, ChangeType, RequestStatus, LetterType, LetterStatus,
                   EventCategory, AnnouncementPriority,
                   ComplaintCategory, ComplaintStatus,
-                  DuesType, DuesFrequency, DuesBillStatus, DuesPaymentStatus
+                  DuesType, DuesFrequency, DuesBillStatus, DuesPaymentStatus,
+                  GuestReportStatus
   Http/
     Controllers/  Auth, Warga, Admin, PublicVerify, Verification
     Middleware/   EnsureVerified, EnsureRole, SecurityHeaders
     Requests/
   Models/         User, Family, FamilyMember, DataUpdateRequest, LetterRequest,
                   LetterSequence, Event, Announcement,
-                  Complaint, ComplaintUpdate, DuesBill, DuesPayment, ActivityLog
+                  Complaint, ComplaintUpdate, DuesBill, DuesPayment, GuestReport, ActivityLog
   Policies/
   Services/       EligibilityService, VerificationService, LetterNumberService,
                   LetterWorkflowService, LetterPdfService, QrCodeService,
                   AgeCategory, FamilyExportService, DataUpdateApplyService,
                   ComplaintService, DuesBillingService, DuesPaymentService,
-                  DuesExportService, ActivityLogger
+                  DuesExportService, GuestReportService, GuestReportExportService,
+                  AnalyticsService, ActivityLogger
 resources/views/  warga/ admin/ auth/ verification/ layouts/ components/ pdf/ public/
 docs/
 ```
@@ -89,3 +91,4 @@ SRT_DUES_* / SRT_BACKUP_KEEP / SRT_MYSQLDUMP_PATH
 | ADR-12 | Iuran manual, verifikasi bukti, pembayaran sebagian |
 | ADR-13 | Audit log + backup operasional minimal |
 | ADR-14 | Blade + Alpine.js, tanpa Livewire |
+| ADR-15 | Laporan tamu tanpa QR/scanner/peran keamanan; status sederhana + CSV |

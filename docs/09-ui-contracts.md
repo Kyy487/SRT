@@ -6,7 +6,8 @@ status badge berteks (bukan warna saja); paginasi 15/halaman.
 ## Layout
 - `layouts/srt` (warga & pengurus) + `layouts/guest` (login/register/verify publik).
 - `layouts/app` hanya untuk halaman profil Breeze yang tersisa.
-- Navigasi: Dashboard, Keluarga, Surat, Kalender, Pengumuman; menu Admin (pengurus).
+- Navigasi: Dashboard, Keluarga, Perubahan Data, Surat, Iuran, Pengaduan, Tamu, Kalender,
+  Pengumuman; menu Admin (pengurus) termasuk Analitik.
 
 ## Halaman Warga
 | Halaman | Data | Aksi |
@@ -58,4 +59,22 @@ status badge berteks (bukan warna saja); paginasi 15/halaman.
 ## Komponen
 - Badge `<x-status>` mendukung `baru`, `sebagian`, `lunas`, `belum_bayar`, `pending`,
   `verified`, `rejected` selain status Fase 1.
-- Navigasi: warga mendapat Iuran & Pengaduan; pengurus mendapat Iuran, Pengaduan, Aktivitas.
+- Navigasi: warga mendapat Iuran, Pengaduan & Tamu; pengurus mendapat Iuran, Pengaduan,
+  Tamu, Analitik, dan Aktivitas.
+
+## Halaman Fase 3 (CR-04)
+- Warga: `/tamu` (daftar + status), `/tamu/create` (form tamu + jadwal), `/tamu/{id}`
+  (detail + pembatalan saat masih `dilaporkan`).
+- Pengurus: `/admin/tamu` (filter status/tanggal/kata kunci, ekspor CSV), detail dengan
+  aksi `selesai|dibatalkan` (alasan wajib saat membatalkan).
+- Dashboard warga & pengurus menampilkan kartu “Tamu Hari Ini”.
+- Badge `<x-status>` mendukung `dilaporkan` dan `dibatalkan`.
+
+## Halaman Fase 3 (CR-05)
+- Pengurus: `/admin/analitik` dengan filter `period=month|quarter|year` (default `month`).
+- Ringkasan kependudukan: total KK, anggota hidup, penerima bansos, sebaran hunian,
+  dan kelompok usia.
+- Rekap surat per status/jenis, iuran (tagihan/terbayar/tunggakan/tingkat koleksi),
+  pengaduan per status/kategori, serta tamu per status dan tren per hari/bulan.
+- Visualisasi memakai bar Tailwind sederhana; tidak menambah library grafik.
+- Navigasi pengurus menambahkan menu "Analitik" setelah Dashboard.

@@ -11,6 +11,7 @@ use App\Enums\DuesPaymentStatus;
 use App\Enums\DuesType;
 use App\Enums\EventCategory;
 use App\Enums\Gender;
+use App\Enums\GuestReportStatus;
 use App\Enums\Jabatan;
 use App\Enums\LetterStatus;
 use App\Enums\LetterType;
@@ -29,6 +30,7 @@ use App\Models\DuesPayment;
 use App\Models\Event;
 use App\Models\Family;
 use App\Models\FamilyMember;
+use App\Models\GuestReport;
 use App\Models\LetterRequest;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -108,6 +110,7 @@ class DatabaseSeeder extends Seeder
 
         $this->seedDues($families, $warga, $ketua);
         $this->seedComplaints($warga, $ketua);
+        $this->seedGuestReports($warga);
 
         LetterRequest::create([
             'user_id' => $warga[0]->id,
@@ -366,6 +369,64 @@ class DatabaseSeeder extends Seeder
             'subject_id' => $diproses->id,
             'description' => 'Status pengaduan diubah menjadi Diproses.',
             'properties' => ['to' => 'diproses'],
+            'ip_address' => '127.0.0.1',
+        ]);
+    }
+
+    /**
+     * @param  array<int, User>  $warga
+     */
+    private function seedGuestReports(array $warga): void
+    {
+        $today = GuestReport::create([
+            'family_id' => $warga[0]->family_id,
+            'reported_by' => $warga[0]->id,
+            'guest_name' => 'Hendra Gunawan',
+            'guest_phone' => '6281555000111',
+            'guest_count' => 2,
+            'guest_address' => 'Jl. Melati No. 8, Bandung',
+            'purpose' => 'Silaturahmi keluarga',
+            'visit_at' => now()->setTime(16, 0),
+            'leave_at' => now()->setTime(19, 0),
+            'vehicle_plate' => 'D 1234 AB',
+            'notes' => 'Membawa dua anak.',
+            'status' => GuestReportStatus::Dilaporkan,
+        ]);
+
+        GuestReport::create([
+            'family_id' => $warga[1]->family_id,
+            'reported_by' => $warga[1]->id,
+            'guest_name' => 'Rina Kurnia',
+            'guest_phone' => '6281555000222',
+            'guest_count' => 1,
+            'guest_address' => 'Jl. Kenanga No. 12, Bandung',
+            'purpose' => 'Mengantar paket',
+            'visit_at' => now()->addDay()->setTime(10, 0),
+            'leave_at' => now()->addDay()->setTime(11, 0),
+            'vehicle_plate' => 'B 5678 CD',
+            'status' => GuestReportStatus::Dilaporkan,
+        ]);
+
+        GuestReport::create([
+            'family_id' => $warga[2]->family_id,
+            'reported_by' => $warga[2]->id,
+            'guest_name' => 'Tamu Batal',
+            'guest_phone' => '6281555000333',
+            'guest_count' => 3,
+            'guest_address' => 'Jl. Anggrek No. 3, Bandung',
+            'purpose' => 'Acara keluarga',
+            'visit_at' => now()->subDay()->setTime(9, 0),
+            'leave_at' => now()->subDay()->setTime(12, 0),
+            'status' => GuestReportStatus::Dibatalkan,
+            'notes' => 'Acara keluarga dibatalkan.',
+        ]);
+
+        ActivityLog::create([
+            'actor_id' => $warga[0]->id,
+            'action' => 'guest_report.create',
+            'subject_type' => $today->getMorphClass(),
+            'subject_id' => $today->id,
+            'description' => 'Laporan tamu dibuat oleh warga.',
             'ip_address' => '127.0.0.1',
         ]);
     }

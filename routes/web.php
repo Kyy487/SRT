@@ -52,6 +52,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/pengaduan/{pengaduan}', [Warga\ComplaintController::class, 'show'])->name('pengaduan.show');
     Route::get('/pengaduan/{pengaduan}/foto', [Warga\ComplaintController::class, 'photo'])->name('pengaduan.photo');
 
+    Route::get('/tamu', [Warga\GuestReportController::class, 'index'])->name('tamu.index');
+    Route::get('/tamu/create', [Warga\GuestReportController::class, 'create'])->name('tamu.create');
+    Route::post('/tamu', [Warga\GuestReportController::class, 'store'])->middleware('throttle:20,1')->name('tamu.store');
+    Route::get('/tamu/{tamu}', [Warga\GuestReportController::class, 'show'])->name('tamu.show');
+    Route::post('/tamu/{tamu}/batal', [Warga\GuestReportController::class, 'cancel'])->name('tamu.cancel');
+
     Route::get('/iuran', [Warga\DuesController::class, 'index'])->name('iuran.index');
     Route::get('/iuran/pembayaran/{pembayaran}/bukti', [Warga\DuesController::class, 'proof'])->name('iuran.proof');
     Route::get('/iuran/{tagihan}', [Warga\DuesController::class, 'show'])->name('iuran.show');
@@ -64,6 +70,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth', 'verified', 'role:pengurus'])
     ->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', Admin\DashboardController::class)->name('dashboard');
+        Route::get('/analitik', Admin\AnalyticsController::class)->name('analitik.index');
 
         Route::get('/verifikasi', [Admin\VerificationController::class, 'index'])->name('verifikasi.index');
         Route::get('/verifikasi/{verification}', [Admin\VerificationController::class, 'show'])->name('verifikasi.show');
@@ -91,6 +98,11 @@ Route::middleware(['auth', 'verified', 'role:pengurus'])
         Route::get('/pengaduan/{pengaduan}', [Admin\ComplaintController::class, 'show'])->name('pengaduan.show');
         Route::post('/pengaduan/{pengaduan}/status', [Admin\ComplaintController::class, 'updateStatus'])->name('pengaduan.status');
         Route::get('/pengaduan/{pengaduan}/foto', [Admin\ComplaintController::class, 'photo'])->name('pengaduan.photo');
+
+        Route::get('/tamu', [Admin\GuestReportController::class, 'index'])->name('tamu.index');
+        Route::get('/tamu/export', [Admin\GuestReportController::class, 'export'])->name('tamu.export');
+        Route::get('/tamu/{tamu}', [Admin\GuestReportController::class, 'show'])->name('tamu.show');
+        Route::post('/tamu/{tamu}/status', [Admin\GuestReportController::class, 'updateStatus'])->name('tamu.status');
 
         Route::get('/iuran', [Admin\DuesController::class, 'index'])->name('iuran.index');
         Route::get('/iuran/generate', [Admin\DuesController::class, 'create'])->name('iuran.create');

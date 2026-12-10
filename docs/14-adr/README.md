@@ -15,6 +15,8 @@
 - ADR-12 Iuran manual, verifikasi bukti, pembayaran sebagian (`ADR-12-dues.md`)
 - ADR-13 Audit log + backup operasional minimal (`ADR-13-audit-backup.md`)
 - ADR-14 Blade + Alpine.js, tanpa Livewire (`ADR-14-ui-stack-alpine.md`)
+- ADR-15 Laporan tamu tanpa QR/scanner/peran keamanan (ADR-15-guest-reports.md)
+- ADR-16 Dashboard analitik agregat read-only, tanpa tabel baru (ADR-16-analytics.md)
 
 Detail keputusan tercatat di `01-architecture.md` dan `13-changelog.md`.
 Perubahan ADR wajib melalui Change Request (lihat `12-ai-contract.md`).

@@ -79,6 +79,11 @@ class User extends Authenticatable
         return $this->hasMany(DuesPayment::class, 'verified_by');
     }
 
+    public function guestReports(): HasMany
+    {
+        return $this->hasMany(GuestReport::class, 'reported_by');
+    }
+
     public function isPengurus(): bool
     {
         return $this->role === Role::Pengurus;

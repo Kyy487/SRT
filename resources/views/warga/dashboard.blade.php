@@ -23,7 +23,7 @@
         </div>
     </div>
 
-    <div class="mt-6 grid gap-4 sm:grid-cols-2">
+    <div class="mt-6 grid gap-4 sm:grid-cols-3">
         <a href="{{ route('iuran.index') }}" class="rounded-xl bg-red-50 p-5 ring-1 ring-red-200 hover:bg-red-100">
             <p class="text-sm font-medium text-red-800">Total Tunggakan Iuran</p>
             <p class="mt-1 text-2xl font-bold text-red-700">Rp{{ number_format($totalOutstanding, 0, ',', '.') }}</p>
@@ -31,6 +31,10 @@
         <a href="{{ route('pengaduan.index') }}" class="rounded-xl bg-sky-50 p-5 ring-1 ring-sky-200 hover:bg-sky-100">
             <p class="text-sm font-medium text-sky-800">Pengaduan Aktif</p>
             <p class="mt-1 text-2xl font-bold text-sky-700">{{ $openComplaints }}</p>
+        </a>
+        <a href="{{ route('tamu.index') }}" class="rounded-xl bg-emerald-50 p-5 ring-1 ring-emerald-200 hover:bg-emerald-100">
+            <p class="text-sm font-medium text-emerald-800">Tamu Hari Ini</p>
+            <p class="mt-1 text-2xl font-bold text-emerald-700">{{ $todayGuests }}</p>
         </a>
     </div>
 

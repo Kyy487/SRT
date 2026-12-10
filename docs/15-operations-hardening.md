@@ -10,13 +10,14 @@
 - `AppServiceProvider` memaksa HTTPS pada environment `production`.
 
 ## Rate Limit
-- `POST /pengaduan` dan `POST /iuran/{tagihan}/bayar`: `throttle:20,1`.
+- `POST /pengaduan`, `POST /iuran/{tagihan}/bayar`, dan `POST /tamu`: `throttle:20,1`.
 - Login/register sudah memakai limiter bawaan Breeze/Laravel.
 
 ## Audit Log
 - Tabel `activity_logs`: actor, action, subject morph, description, properties JSON, ip, `created_at`.
 - Dicatat oleh `ActivityLogger` untuk: submit/approve/reject verifikasi, apply/reject perubahan data,
-  proses/approve/reject surat, buat/transisi pengaduan, generate/verifikasi/tolak/kirim bayar iuran.
+  proses/approve/reject surat, buat/transisi pengaduan, generate/verifikasi/tolak/kirim bayar iuran,
+  serta buat/transisi laporan tamu.
 - Halaman admin: `/admin/aktivitas` (filter action/kata kunci).
 
 ## Backup

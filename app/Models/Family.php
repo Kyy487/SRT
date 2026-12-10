@@ -51,4 +51,9 @@ class Family extends Model
     {
         return $this->hasMany(DuesBill::class);
     }
+
+    public function guestReports(): HasMany
+    {
+        return $this->hasMany(GuestReport::class);
+    }
 }

@@ -25,6 +25,8 @@ SRT Digital menggantikan administrasi RT berbasis kertas. Warga dapat melihat da
 - Community calendar and announcements.
 - Complaints with category, optional photo/GPS, status timeline, and admin responses.
 - Dues for waste (`sampah`) and RT cash (`kas`), weekly or monthly, with partial payments and proof verification.
+- Guest reports with visit schedule, guest details, cancellation reason, admin status updates, and CSV export.
+- Administrator analytics dashboard with month/quarter/year summaries.
 - Activity audit log, security headers, rate limiting, HTTPS enforcement in production, and scheduled backups.
 
 ### Bahasa Indonesia
@@ -36,6 +38,8 @@ SRT Digital menggantikan administrasi RT berbasis kertas. Warga dapat melihat da
 - Kalender kegiatan dan pengumuman.
 - Pengaduan dengan kategori, foto/GPS opsional, timeline status, dan tanggapan pengurus.
 - Iuran sampah dan kas RT, mingguan atau bulanan, dengan pembayaran sebagian dan verifikasi bukti.
+- Lapor tamu dengan jadwal kunjungan, data tamu, alasan pembatalan, perubahan status oleh pengurus, dan ekspor CSV.
+- Dashboard analitik pengurus dengan ringkasan bulan/3 bulan/tahun.
 - Audit log aktivitas, security headers, rate limit, paksa HTTPS di produksi, dan backup terjadwal.
 
 ## Tech Stack / Teknologi

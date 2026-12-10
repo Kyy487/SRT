@@ -1,6 +1,6 @@
 # 02 — Skema Database (MySQL 8)
 
-InnoDB, utf8mb4. 13 tabel: 8 tabel inti Fase 1 + 5 tabel Fase 2 (CR-02).
+InnoDB, utf8mb4. 14 tabel: 8 tabel inti Fase 1 + 5 tabel Fase 2 (CR-02) + 1 tabel Fase 3 (CR-04).
 
 ## ERD
 ```
@@ -21,6 +21,8 @@ families 1---N dues_bills
 dues_bills 1---N dues_payments
 users    1---N dues_payments (verified_by, nullable)
 users    1---N activity_logs (actor_id, nullable)
+families 1---N guest_reports
+users    1---N guest_reports (reported_by)
 ```
 
 ## Urutan Migrasi
@@ -28,7 +30,7 @@ users    1---N activity_logs (actor_id, nullable)
 families -> family_members -> users -> data_update_requests
          -> letter_sequences -> letter_requests -> events -> announcements
          -> complaints -> complaint_updates -> dues_bills -> dues_payments
-         -> activity_logs
+         -> activity_logs -> guest_reports
 ```
 (`users` dibuat setelah `family_members` karena FK `member_id`.)
 
@@ -200,3 +202,18 @@ CREATE TABLE announcements (
 - `activity_logs`: `id`, `actor_id` FK users NULL, `action`, `subject_type` NULL,
   `subject_id` NULL, `description`, `properties` JSON NULL, `ip_address` NULL,
   `created_at` saja (tanpa updated_at). Index: actor_id, action, (subject_type,subject_id), created_at.
+
+## DDL Tambahan CR-04 (Fase 3)
+
+- `guest_reports`: `id`, `family_id` FK cascade, `reported_by` FK users cascade,
+  `guest_name` VARCHAR(150), `guest_phone` VARCHAR(20), `guest_count` TINYINT UNSIGNED
+  default 1, `guest_address` VARCHAR(255), `purpose` VARCHAR(150), `visit_at` DATETIME,
+  `leave_at` DATETIME NULL, `vehicle_plate` VARCHAR(15) NULL, `notes` TEXT NULL,
+  `status` ENUM('dilaporkan','selesai','dibatalkan') default 'dilaporkan', timestamps.
+  Index: `family_id`, `reported_by`, `status`, `visit_at`.
+- Tidak ada tabel riwayat tamu terpisah; alasan pembatalan/transisi disimpan di `activity_logs`.
+
+## Catatan CR-05 (Fase 3)
+- Dashboard analitik tidak menambah tabel/kolom. Semua metrik diagregasi langsung dari
+  `families`, `family_members`, `letter_requests`, `dues_bills`, `complaints`, dan
+  `guest_reports`.

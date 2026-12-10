@@ -52,7 +52,8 @@ reject -> verification_status=rejected; request rejected + admin_notes
 | Kalender/Pengumuman | lihat | CRUD |
 | Verifikasi akun | submit | review/approve/reject |
 | Kependudukan + export | – | ya |
-| Dashboard analitik | – | Fase 3 |
+| Lapor tamu | lapor, lihat KK sendiri, batalkan saat masih `dilaporkan` | lihat semua, ubah status, export CSV |
+| Dashboard analitik | – | ya (filter periode, agregat read-only) |
 
 `jabatan` (`ketua_rt`/`sekretaris`) hanya untuk penandatangan PDF (ketua fallback sekretaris).
 
@@ -69,8 +70,12 @@ reject -> verification_status=rejected; request rejected + admin_notes
 - `DuesBillPolicy`: `view` = pengurus atau KK pemilik; `pay` = warga pemilik KK
   dan tagihan belum lunas; `manage` = pengurus.
 - `DuesPaymentPolicy`: `view` = pengurus atau KK pemilik tagihan; `verify` = pengurus.
+- `GuestReportPolicy`: `view` = pengurus atau KK pemilik; `manage` = pengurus;
+  `cancel` = KK pemilik dan status masih `dilaporkan`.
 - Route `role:pengurus` tetap menjadi lapis pertama; controller memanggil `Gate::authorize`
   untuk pertahanan berlapis.
+- `AnalyticsController` memakai route `role:pengurus` + `abort_unless(isPengurus(), 403)`;
+  tidak ada policy khusus karena hanya membaca agregat.
 
 ## Middleware & Hardening
 - `SecurityHeaders` ditambahkan ke grup `web`: `X-Content-Type-Options`, `X-Frame-Options`,

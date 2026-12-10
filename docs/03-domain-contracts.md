@@ -15,6 +15,7 @@
 | `LetterStatus` | `menunggu_verifikasi`, `diproses`, `selesai`, `ditolak` |
 | `EventCategory` | `kerja_bakti`, `rapat`, `sampah`, `posyandu`, `bansos` |
 | `AnnouncementPriority` | `normal`, `penting`, `darurat` |
+| `GuestReportStatus` | `dilaporkan`, `selesai`, `dibatalkan` |
 
 Label UI Bahasa Indonesia dipetakan di tiap enum (`label()`).
 
@@ -107,3 +108,24 @@ Counter per `year` di `letter_sequences`, dibungkus transaksi + `lockForUpdate`,
   `verify(payment,actor): void`, `reject(payment,actor,notes): void`.
 - `DuesExportService::csv(bills): StreamedResponse`, `arrearsByFamily(): Collection`.
 - `ActivityLogger::log(?User,string,?Model,string,array): void` (created_at saja).
+
+## Fase 3 - Lapor Tamu (CR-04)
+- Enum `GuestReportStatus`: `dilaporkan|selesai|dibatalkan`.
+- Transisi: `dilaporkan -> selesai|dibatalkan`; status final tidak berubah.
+- Pembatalan wajib alasan (disimpan di `activity_logs.properties.note`); transisi lain menulis audit log.
+- `GuestReportService::create(User,array): GuestReport` (transaction),
+  `transition(GuestReport,User,GuestReportStatus,?string): GuestReport` (transaction + `lockForUpdate`).
+- `GuestReportExportService::csv(Collection): StreamedResponse`; filter status/tanggal/kata kunci.
+- Policy: `view` = pengurus atau KK pemilik; `manage` = pengurus; `cancel` = KK pemilik saat `dilaporkan`.
+
+## Fase 3 - Dashboard Analitik (CR-05)
+- `AnalyticsService::summary(string $period): array`, periode `month|quarter|year`;
+  default `month` bila nilai tidak dikenal.
+- Kependudukan: total KK, anggota hidup, penerima bansos, sebaran hunian, dan kelompok usia.
+- Surat: total + jumlah per status/jenis, difilter `created_at` dalam rentang.
+- Iuran: total tagihan, terbayar, tunggakan, tingkat koleksi, status, dan rekap per jenis;
+  tagihan difilter `period_start` dalam rentang.
+- Pengaduan: total + jumlah per status/kategori, difilter `created_at` dalam rentang.
+- Tamu: total laporan, total orang, jumlah per status, dan tren per hari (bulan) atau
+  per bulan (3 bulan/tahun), difilter `visit_at` dalam rentang.
+- Tidak ada tabel baru; agregasi dilakukan dari data yang sudah ada.

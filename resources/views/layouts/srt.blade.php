@@ -15,12 +15,14 @@
     $nav = $user->isPengurus()
         ? [
             ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'pattern' => 'admin.dashboard'],
+            ['label' => 'Analitik', 'route' => 'admin.analitik.index', 'pattern' => 'admin.analitik.*'],
             ['label' => 'Verifikasi', 'route' => 'admin.verifikasi.index', 'pattern' => 'admin.verifikasi.*'],
             ['label' => 'Perubahan Data', 'route' => 'admin.perubahan.index', 'pattern' => 'admin.perubahan.*'],
             ['label' => 'Surat', 'route' => 'admin.surat.index', 'pattern' => 'admin.surat.*'],
             ['label' => 'Kependudukan', 'route' => 'admin.kependudukan.index', 'pattern' => 'admin.kependudukan.*'],
             ['label' => 'Iuran', 'route' => 'admin.iuran.index', 'pattern' => 'admin.iuran.*'],
             ['label' => 'Pengaduan', 'route' => 'admin.pengaduan.index', 'pattern' => 'admin.pengaduan.*'],
+            ['label' => 'Tamu', 'route' => 'admin.tamu.index', 'pattern' => 'admin.tamu.*'],
             ['label' => 'Kalender', 'route' => 'admin.kalender.index', 'pattern' => 'admin.kalender.*'],
             ['label' => 'Pengumuman', 'route' => 'admin.pengumuman.index', 'pattern' => 'admin.pengumuman.*'],
             ['label' => 'Aktivitas', 'route' => 'admin.aktivitas.index', 'pattern' => 'admin.aktivitas.*'],
@@ -32,6 +34,7 @@
             ['label' => 'Surat', 'route' => 'surat.index', 'pattern' => 'surat.*'],
             ['label' => 'Iuran', 'route' => 'iuran.index', 'pattern' => 'iuran.*'],
             ['label' => 'Pengaduan', 'route' => 'pengaduan.index', 'pattern' => 'pengaduan.*'],
+            ['label' => 'Tamu', 'route' => 'tamu.index', 'pattern' => 'tamu.*'],
             ['label' => 'Kalender', 'route' => 'kalender', 'pattern' => 'kalender'],
             ['label' => 'Pengumuman', 'route' => 'pengumuman.index', 'pattern' => 'pengumuman.index'],
         ];

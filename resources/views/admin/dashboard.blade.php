@@ -22,7 +22,7 @@
         </div>
     </div>
 
-    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <a href="{{ route('admin.verifikasi.index') }}" class="rounded-xl bg-amber-50 p-5 ring-1 ring-amber-200 hover:bg-amber-100">
             <p class="text-sm font-medium text-amber-800">Verifikasi Akun Menunggu</p>
             <p class="mt-1 text-3xl font-bold text-amber-700">{{ $pendingVerifications }}</p>
@@ -34,6 +34,10 @@
         <a href="{{ route('admin.pengaduan.index', ['status' => 'baru']) }}" class="rounded-xl bg-indigo-50 p-5 ring-1 ring-indigo-200 hover:bg-indigo-100">
             <p class="text-sm font-medium text-indigo-800">Pengaduan Baru</p>
             <p class="mt-1 text-3xl font-bold text-indigo-700">{{ $pendingComplaints }}</p>
+        </a>
+        <a href="{{ route('admin.tamu.index') }}" class="rounded-xl bg-emerald-50 p-5 ring-1 ring-emerald-200 hover:bg-emerald-100">
+            <p class="text-sm font-medium text-emerald-800">Tamu Hari Ini</p>
+            <p class="mt-1 text-3xl font-bold text-emerald-700">{{ $todayGuests }}</p>
         </a>
         <a href="{{ route('admin.iuran.index') }}" class="rounded-xl bg-red-50 p-5 ring-1 ring-red-200 hover:bg-red-100">
             <p class="text-sm font-medium text-red-800">Total Tunggakan</p>
