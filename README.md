@@ -29,6 +29,7 @@ SRT Digital menggantikan administrasi RT berbasis kertas. Warga dapat melihat da
 - Guest reports with visit schedule, guest details, cancellation reason, admin status updates, and CSV export.
 - Administrator analytics dashboard with month/quarter/year summaries.
 - Installable PWA with offline fallback (no sensitive data cached).
+- Client-side photo compression before upload (PDF unchanged).
 - Activity audit log, security headers, rate limiting, HTTPS enforcement in production, and scheduled backups.
 
 ### Bahasa Indonesia
@@ -44,6 +45,7 @@ SRT Digital menggantikan administrasi RT berbasis kertas. Warga dapat melihat da
 - Lapor tamu dengan jadwal kunjungan, data tamu, alasan pembatalan, perubahan status oleh pengurus, dan ekspor CSV.
 - Dashboard analitik pengurus dengan ringkasan bulan/3 bulan/tahun.
 - PWA yang dapat dipasang dengan fallback offline (tanpa cache data sensitif).
+- Kompresi foto di sisi klien sebelum upload (PDF tidak diubah).
 - Audit log aktivitas, security headers, rate limit, paksa HTTPS di produksi, dan backup terjadwal.
 
 ## Tech Stack / Teknologi

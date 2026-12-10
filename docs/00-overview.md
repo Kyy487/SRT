@@ -54,6 +54,12 @@ digital (PDF + QR), pengaduan warga, iuran, lapor tamu, serta kalender kegiatan 
 - Cache service worker dibatasi ke aset statis publik (`/build/`, ikon, manifest, favicon).
 - Tanpa offline mutation, background sync, atau push notification.
 
+## Tambahan Fase 3 (CR-08B)
+- Kompresi foto sisi klien untuk upload verifikasi, pengaduan, bukti iuran, lampiran surat,
+  dan dokumen pendukung perubahan data.
+- Default: maks 1600px, JPEG 0.82, target ~1,5 MB; PDF tidak diubah.
+- Jika kompresi gagal, file asli tetap dipakai; validasi server-side tetap berlaku.
+
 ## Di Luar Cakupan (Fase Lanjutan)
 - UMKM.
 - Enkripsi AES data sensitif, cache data offline, push FCM/APNs.

@@ -21,7 +21,10 @@
                 <div>
                     <x-input-label for="supporting_doc" value="Dokumen Pendukung" />
                     <input id="supporting_doc" name="supporting_doc" type="file" accept="image/*,.pdf"
+                           data-compress-image data-max-dimension="1600" data-target-bytes="1536000" data-quality="0.82"
                            class="mt-1 block w-full text-sm text-slate-600 file:mr-3 file:rounded file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-emerald-700">
+                    <p class="mt-1 text-xs text-slate-500">Foto akan disiapkan otomatis sebelum dikirim; PDF tidak diubah.</p>
+                    <p data-upload-status class="mt-1 text-xs text-slate-500" aria-live="polite"></p>
                     <x-input-error :messages="$errors->get('supporting_doc')" class="mt-1" />
                 </div>
             </div>
@@ -83,7 +86,7 @@
                 <x-input-label for="member_id" value="Pilih Anggota" />
                 <select id="member_id" name="member_id"
                         class="mt-1 block w-full rounded-md border-slate-300 focus:border-emerald-500 focus:ring-emerald-500">
-                    <option value="">— Pilih anggota —</option>
+                    <option value="">â€” Pilih anggota â€”</option>
                     @foreach ($members as $member)
                         <option value="{{ $member->id }}" @selected((string) old('member_id') === (string) $member->id)>
                             {{ $member->full_name }} ({{ $member->nik }})

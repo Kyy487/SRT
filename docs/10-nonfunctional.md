@@ -14,7 +14,9 @@
 ## Kinerja ringan
 - PDF generation sinkron (volumen rendah).
 - Tidak memakai queue/redis di MVP.
-- Client-side image compression belum diimplementasikan (ditunda).
+- Kompresi foto sisi klien (CR-08B): input gambar upload diproses di browser
+  (Canvas API, maks 1600px, JPEG 0.82, target ~1,5 MB) sebelum submit; PDF tidak diubah.
+- Jika kompresi gagal/tidak didukung, file asli tetap dipakai dan validasi server tetap berlaku.
 
 ## PWA (CR-07)
 - Service worker aktif hanya pada konteks aman (HTTPS/localhost).

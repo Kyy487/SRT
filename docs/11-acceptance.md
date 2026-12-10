@@ -68,3 +68,10 @@
 47. Navigasi saat offline menampilkan `offline.html`; request HTML terautentikasi/API tidak di-cache.
 48. Service worker hanya men-cache aset statis same-origin (`/build/`, ikon, manifest, favicon).
 49. `public/sw.js` disajikan dengan header no-cache; tidak ada dependency baru.
+
+## Kriteria Tambahan Fase 3 (CR-08B)
+50. Input foto verifikasi, pengaduan, iuran, surat, dan perubahan data memiliki kompresi client-side.
+51. Foto besar dikompresi sebelum submit (maks 1600px, target ~1,5 MB, JPEG 0.82) dan nama file hasil normalisasi `.jpg`.
+52. PDF tidak dikompresi dan tetap lolos validasi.
+53. Jika kompresi gagal/tidak didukung, file asli tetap dipakai; validasi server-side tetap final.
+54. Tidak ada dependency baru; test, Pint, view cache, dan build lulus.

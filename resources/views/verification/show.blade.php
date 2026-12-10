@@ -68,13 +68,17 @@
                 <div>
                     <x-input-label for="kk_photo" value="Foto Kartu Keluarga" />
                     <input id="kk_photo" name="kk_photo" type="file" accept="image/*"
+                           data-compress-image data-max-dimension="1600" data-target-bytes="1536000" data-quality="0.82" data-compress-status="kk_photo_status"
                            class="mt-1 block w-full text-sm text-slate-600 file:mr-3 file:rounded file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-emerald-700">
+                    <p id="kk_photo_status" class="mt-1 text-xs text-slate-500" aria-live="polite"></p>
                     <x-input-error :messages="$errors->get('kk_photo')" class="mt-1" />
                 </div>
                 <div>
                     <x-input-label for="ktp_photo" value="Foto KTP" />
                     <input id="ktp_photo" name="ktp_photo" type="file" accept="image/*"
+                           data-compress-image data-max-dimension="1600" data-target-bytes="1536000" data-quality="0.82" data-compress-status="ktp_photo_status"
                            class="mt-1 block w-full text-sm text-slate-600 file:mr-3 file:rounded file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-emerald-700">
+                    <p id="ktp_photo_status" class="mt-1 text-xs text-slate-500" aria-live="polite"></p>
                     <x-input-error :messages="$errors->get('ktp_photo')" class="mt-1" />
                 </div>
             </div>

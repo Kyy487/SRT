@@ -8,7 +8,7 @@
             <div class="flex items-start justify-between gap-3">
                 <div>
                     <h2 class="text-lg font-semibold text-slate-900">{{ $tagihan->type->label() }}</h2>
-                    <p class="text-sm text-slate-500">{{ $tagihan->periodLabel() }} · {{ $tagihan->frequency->label() }}</p>
+                    <p class="text-sm text-slate-500">{{ $tagihan->periodLabel() }} Â· {{ $tagihan->frequency->label() }}</p>
                 </div>
                 <x-status :status="$tagihan->status" />
             </div>
@@ -36,7 +36,7 @@
         @if ($pending)
             <div class="rounded-xl bg-amber-50 p-5 text-sm text-amber-800 ring-1 ring-amber-200">
                 <p class="font-medium">Bukti pembayaran menunggu verifikasi pengurus.</p>
-                <p class="mt-1">Nominal: Rp{{ number_format($pending->paid_amount, 0, ',', '.') }} · {{ $pending->paid_at->translatedFormat('d M Y') }}</p>
+                <p class="mt-1">Nominal: Rp{{ number_format($pending->paid_amount, 0, ',', '.') }} Â· {{ $pending->paid_at->translatedFormat('d M Y') }}</p>
                 <a href="{{ route('iuran.proof', $pending) }}" target="_blank" class="mt-2 inline-block text-amber-900 underline">Lihat bukti</a>
             </div>
         @elseif (! $tagihan->status->isPaid())
@@ -60,8 +60,11 @@
                     </div>
                     <div>
                         <label for="proof" class="block text-sm font-medium text-slate-700">Bukti</label>
-                        <input id="proof" name="proof" type="file" accept="image/jpeg,image/png,application/pdf" class="mt-1 w-full text-sm text-slate-600">
-                        <p class="mt-1 text-xs text-slate-500">jpg/jpeg/png/pdf, maks 5 MB.</p>
+                        <input id="proof" name="proof" type="file" accept="image/jpeg,image/png,application/pdf"
+                               data-compress-image data-max-dimension="1600" data-target-bytes="1536000" data-quality="0.82"
+                               class="mt-1 w-full text-sm text-slate-600">
+                        <p class="mt-1 text-xs text-slate-500">jpg/jpeg/png/pdf, maks 5 MB. Foto akan disiapkan otomatis; PDF tidak diubah.</p>
+                        <p data-upload-status class="mt-1 text-xs text-slate-500" aria-live="polite"></p>
                     </div>
                     <button class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600">Kirim Bukti</button>
                 </form>
@@ -87,7 +90,7 @@
                                 <td class="px-2 py-2 text-slate-600">{{ $payment->paid_at->translatedFormat('d M Y') }}</td>
                                 <td class="px-2 py-2 text-slate-700">Rp{{ number_format($payment->paid_amount, 0, ',', '.') }}</td>
                                 <td class="px-2 py-2"><x-status :status="$payment->status" /></td>
-                                <td class="px-2 py-2 text-slate-600">{{ $payment->admin_notes ?? '—' }}</td>
+                                <td class="px-2 py-2 text-slate-600">{{ $payment->admin_notes ?? 'â€”' }}</td>
                                 <td class="px-2 py-2 text-right">
                                     <a href="{{ route('iuran.proof', $payment) }}" target="_blank" class="text-emerald-700 hover:underline">Bukti</a>
                                 </td>

@@ -123,3 +123,15 @@
 - Dokumen `00`, `01`, `07`, `09`, `10`, `11`, `13`, `14-adr`, README, dan ADR-18 diperbarui.
 - Tes: +4 feature test; `php artisan test` 82 lulus (317 assertions), `pint` bersih,
   `view:cache`/`view:clear` OK, `npm run build` OK.
+
+## 2026-12-10 - CR-08B Kompresi Upload Foto Sisi Klien
+- Tambah `resources/js/image-upload-compressor.js` (Canvas API) dan integrasi ke input
+  upload verifikasi, pengaduan, bukti iuran, lampiran surat, dan dokumen pendukung.
+- Default kompresi: sisi terpanjang 1600px, JPEG 0.82, target ~1,5 MB; nama file hasil
+  normalisasi `.jpg`; PDF/non-gambar tidak diubah.
+- Fallback aman: jika kompresi gagal/tidak didukung, file asli tetap dipakai; validasi
+  server-side (`mimes`, `max:5120`) tetap final.
+- Tambah `tests/Feature/UploadCompressionMarkupTest.php`; dokumen `00`, `05`, `09`,
+  `10`, `11`, `13`, `14-adr`, README, dan ADR-19 diperbarui.
+- Tes: +2 feature test; `php artisan test` 84 lulus (324 assertions), `pint` bersih,
+  `view:cache`/`view:clear` OK, `npm run build` OK.

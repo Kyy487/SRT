@@ -122,6 +122,12 @@ Tolak surat: `rejection_reason` required, max:1000.
 - `proof`: required file mimes jpg/jpeg/png/pdf max 5120 KB.
 - Satu `pending` per tagihan; tagihan lunas tidak dapat dibayar (policy + service).
 
+## Kompresi Upload Foto (CR-08B)
+- Input gambar pada form verifikasi/pengaduan/iuran/surat/perubahan data dapat
+  dikompresi di browser sebelum submit (maks 1600px, JPEG 0.82, target ~1,5 MB).
+- PDF tidak dikompresi. Jika kompresi gagal atau browser tidak mendukung, file asli dipakai.
+- Validasi server-side tetap wajib dan final (`mimes`, `max:5120`).
+
 ## Filter Analitik (CR-05)
 - `period`: opsional, nilai yang diterima `month|quarter|year`.
 - Nilai kosong/tidak dikenal fallback ke `month` (tanpa error).

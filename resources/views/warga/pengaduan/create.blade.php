@@ -51,8 +51,10 @@
         <div>
             <label for="photo" class="block text-sm font-medium text-slate-700">Foto (opsional)</label>
             <input id="photo" name="photo" type="file" accept="image/jpeg,image/png"
+                   data-compress-image data-max-dimension="1600" data-target-bytes="1536000" data-quality="0.82"
                    class="mt-1 w-full text-sm text-slate-600">
-            <p class="mt-1 text-xs text-slate-500">jpg/jpeg/png, maks 5 MB.</p>
+            <p class="mt-1 text-xs text-slate-500">jpg/jpeg/png, maks 5 MB. Foto besar akan disiapkan otomatis sebelum dikirim.</p>
+            <p data-upload-status class="mt-1 text-xs text-slate-500" aria-live="polite"></p>
         </div>
 
         <div class="flex items-center gap-3">

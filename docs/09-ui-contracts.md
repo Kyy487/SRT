@@ -91,3 +91,9 @@ status badge berteks (bukan warna saja); paginasi 15/halaman.
 - Login: helper text Mode B menjelaskan `no_kk` + NIK memilih akun anggota yang sesuai.
 - Admin Verifikasi: detail menampilkan jumlah akun pada KK terkait.
 - Kependudukan: kolom “Akun” menampilkan jumlah akun per KK; empty state tetap jelas.
+
+## UX Upload (CR-08B)
+- Input foto KK/KTP, foto pengaduan, bukti iuran, lampiran surat, dan dokumen pendukung
+  menampilkan status persiapan file (`aria-live="polite"`).
+- Foto besar dikompresi otomatis di browser sebelum submit; PDF tidak diubah.
+- Jika kompresi gagal, UI menampilkan fallback dan file asli tetap dipakai.
