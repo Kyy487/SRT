@@ -9,6 +9,7 @@ use App\Enums\RequestStatus;
 use App\Models\DataUpdateRequest;
 use App\Models\FamilyMember;
 use App\Models\User;
+use App\Support\IdentityNumber;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -74,14 +75,21 @@ class DataUpdateApplyService
     private function applyBirth(DataUpdateRequest $request, array $payload): void
     {
         $member = $payload['member'] ?? [];
+        $nik = IdentityNumber::normalize($member['nik'] ?? null);
+        $hash = IdentityNumber::hash($nik);
 
-        if (FamilyMember::where('nik', $member['nik'] ?? '')->exists()) {
+        $exists = FamilyMember::query()
+            ->when($hash, fn ($q) => $q->where('nik_hash', $hash)->orWhere('nik', $nik))
+            ->when(! $hash, fn ($q) => $q->whereRaw('1 = 0'))
+            ->exists();
+
+        if ($exists) {
             throw ValidationException::withMessages(['request' => 'NIK anggota sudah terdaftar.']);
         }
 
         FamilyMember::create([
             'family_id' => $request->family_id,
-            'nik' => $member['nik'],
+            'nik' => $nik,
             'full_name' => $member['full_name'],
             'gender' => Gender::from($member['gender']),
             'birth_date' => $member['birth_date'],

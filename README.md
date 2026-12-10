@@ -71,11 +71,14 @@ SRT Digital menggantikan administrasi RT berbasis kertas. Warga dapat melihat da
 
 ## Installation / Instalasi
 
+> Before running, check the preflight checklist in [`docs/17-runbook.md`](docs/17-runbook.md).
+> Sebelum menjalankan, cek daftar preflight di [`docs/17-runbook.md`](docs/17-runbook.md).
+
 ### English
 1. Install PHP dependencies and create the environment file.
 2. Generate the application key.
 3. Create a MySQL database named `srt`, then set `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` in `.env`.
-4. Run migrations and seed demo data.
+4. Run migrations and seed demo data (for a fresh local DB only).
 5. Install frontend dependencies and build assets.
 6. Create the public storage link.
 7. Start the development server.
@@ -84,7 +87,7 @@ SRT Digital menggantikan administrasi RT berbasis kertas. Warga dapat melihat da
 1. Pasang dependensi PHP dan buat file environment.
 2. Generate application key.
 3. Buat database MySQL bernama `srt`, lalu atur `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` di `.env`.
-4. Jalankan migrasi dan seeder data demo.
+4. Jalankan migrasi dan seeder data demo (hanya untuk DB lokal baru/reset).
 5. Pasang dependensi frontend dan build asset.
 6. Buat symlink storage publik.
 7. Jalankan server pengembangan.
@@ -101,6 +104,13 @@ npm install
 npm run build
 php artisan storage:link
 php artisan serve
+```
+
+For an existing local DB (do not wipe data), use:
+```bash
+php artisan migrate:status
+php artisan migrate
+php artisan srt:backfill-identity-hashes
 ```
 
 On Windows, use `copy .env.example .env` instead of `cp`.
@@ -186,6 +196,7 @@ Dokumentasi proyek tersedia di `docs/`.
 - [`docs/13-changelog.md`](docs/13-changelog.md) — changelog
 - [`docs/15-operations-hardening.md`](docs/15-operations-hardening.md) — operations and hardening
 - [`docs/16-demo-accounts.md`](docs/16-demo-accounts.md) — demo accounts
+- [`docs/17-runbook.md`](docs/17-runbook.md) — run/preflight checklist
 
 ## License / Lisensi
 

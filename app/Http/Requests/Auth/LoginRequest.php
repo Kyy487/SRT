@@ -5,6 +5,7 @@ namespace App\Http\Requests\Auth;
 use App\Models\Family;
 use App\Models\FamilyMember;
 use App\Models\User;
+use App\Support\IdentityNumber;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -72,14 +73,22 @@ class LoginRequest extends FormRequest
 
     private function resolveUserByNik(): ?User
     {
-        $family = Family::where('no_kk', $this->string('no_kk')->toString())->first();
+        $noKk = IdentityNumber::normalize($this->input('no_kk'));
+        $nik = IdentityNumber::normalize($this->input('nik'));
+        $noKkHash = IdentityNumber::hash($noKk);
+        $nikHash = IdentityNumber::hash($nik);
+
+        $family = Family::query()
+            ->when($noKkHash, fn ($q) => $q->where('no_kk_hash', $noKkHash)->orWhere('no_kk', $noKk))
+            ->first();
 
         if (! $family) {
             return null;
         }
 
-        $member = FamilyMember::where('family_id', $family->id)
-            ->where('nik', $this->string('nik')->toString())
+        $member = FamilyMember::query()
+            ->where('family_id', $family->id)
+            ->when($nikHash, fn ($q) => $q->where('nik_hash', $nikHash)->orWhere('nik', $nik))
             ->first();
 
         if (! $member) {
@@ -113,9 +122,9 @@ class LoginRequest extends FormRequest
     public function throttleKey(): string
     {
         $identity = $this->input('mode') === 'kk'
-            ? $this->string('no_kk').'|'.$this->string('nik')
+            ? (IdentityNumber::hash($this->input('no_kk')) ?? $this->string('no_kk')).'|'.(IdentityNumber::hash($this->input('nik')) ?? $this->string('nik'))
             : $this->string('email');
 
-        return Str::transliterate(Str::lower($identity).'|'.$this->ip());
+        return Str::transliterate(Str::lower((string) $identity).'|'.$this->ip());
     }
 }

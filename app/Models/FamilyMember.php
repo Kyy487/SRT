@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Gender;
 use App\Enums\Relationship;
+use App\Support\IdentityNumber;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,6 +33,28 @@ class FamilyMember extends Model
             'birth_date' => 'date',
             'is_alive' => 'boolean',
         ];
+    }
+
+    public function plainNik(): ?string
+    {
+        return $this->nik ?? IdentityNumber::decrypt($this->nik_encrypted);
+    }
+
+    public function maskedNik(): string
+    {
+        return IdentityNumber::mask($this->plainNik()) ?? '************'.($this->nik_last4 ?? '????');
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $member): void {
+            $normalized = IdentityNumber::normalize($member->nik);
+
+            $member->nik = $normalized;
+            $member->nik_hash = IdentityNumber::hash($normalized);
+            $member->nik_encrypted = IdentityNumber::encrypt($normalized);
+            $member->nik_last4 = IdentityNumber::last4($normalized);
+        });
     }
 
     public function family(): BelongsTo

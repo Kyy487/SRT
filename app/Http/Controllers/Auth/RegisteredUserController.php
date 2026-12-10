@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\Family;
 use App\Models\User;
+use App\Support\IdentityNumber;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -27,14 +28,23 @@ class RegisteredUserController extends Controller
     public function store(RegisterRequest $request): RedirectResponse
     {
         $user = DB::transaction(function () use ($request) {
-            $family = Family::firstOrCreate(
-                ['no_kk' => $request->string('no_kk')->toString()],
-                [
+            $noKk = IdentityNumber::normalize($request->input('no_kk'));
+            $noKkHash = IdentityNumber::hash($noKk);
+
+            $family = Family::query()
+                ->where('no_kk_hash', $noKkHash)
+                ->orWhere('no_kk', $noKk)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $family) {
+                $family = Family::create([
+                    'no_kk' => $noKk,
                     'head_of_family_name' => $request->string('head_of_family_name')->toString(),
                     'address_block' => $request->string('address_block')->toString(),
                     'occupancy_status' => $request->enum('occupancy_status', OccupancyStatus::class),
-                ],
-            );
+                ]);
+            }
 
             return User::create([
                 'family_id' => $family->id,

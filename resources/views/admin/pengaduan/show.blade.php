@@ -1,4 +1,4 @@
-@extends('layouts.srt')
+﻿@extends('layouts.srt')
 
 @section('title', 'Tinjau Pengaduan')
 
@@ -8,7 +8,7 @@
             <div class="flex items-start justify-between gap-3">
                 <div>
                     <h2 class="text-lg font-semibold text-slate-900">{{ $pengaduan->title }}</h2>
-                    <p class="text-sm text-slate-500">{{ $pengaduan->category->label() }} · {{ $pengaduan->created_at->translatedFormat('d F Y, H:i') }}</p>
+                    <p class="text-sm text-slate-500">{{ $pengaduan->category->label() }} Â· {{ $pengaduan->created_at->translatedFormat('d F Y, H:i') }}</p>
                 </div>
                 <x-status :status="$pengaduan->status" />
             </div>
@@ -16,15 +16,15 @@
             <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                 <div>
                     <dt class="text-slate-500">Pelapor</dt>
-                    <dd class="text-slate-800">{{ $pengaduan->reporter?->name ?? '—' }}</dd>
+                    <dd class="text-slate-800">{{ $pengaduan->reporter?->name ?? 'â€”' }}</dd>
                 </div>
                 <div>
                     <dt class="text-slate-500">KK</dt>
-                    <dd class="text-slate-800">{{ $pengaduan->family?->no_kk ?? '—' }}</dd>
+                    <dd class="text-slate-800">{{ $pengaduan->family?->maskedNoKk() ?? '-' }}</dd>
                 </div>
                 <div>
                     <dt class="text-slate-500">Lokasi</dt>
-                    <dd class="text-slate-800">{{ $pengaduan->location_text ?: '—' }}</dd>
+                    <dd class="text-slate-800">{{ $pengaduan->location_text ?: 'â€”' }}</dd>
                 </div>
                 @if ($pengaduan->hasCoordinates())
                     <div>
@@ -94,3 +94,4 @@
         <a href="{{ route('admin.pengaduan.index') }}" class="text-sm text-slate-600 hover:underline">Kembali</a>
     </div>
 @endsection
+

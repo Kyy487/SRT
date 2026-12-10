@@ -35,3 +35,10 @@
 - Perintah pemeliharaan `srt:dues:recalculate` untuk membangun ulang `paid_amount`
   dan status tagihan dari pembayaran terverifikasi.
 - Health check `/up` tersedia untuk monitoring.
+
+## Identitas Sensitif (CR-09A/B)
+- `no_kk`/`nik` disimpan juga sebagai hash HMAC SHA-256 (`*_hash`) + encrypted + last4.
+- Lookup/read-path utama memakai hash; plaintext masih dipertahankan sementara (CR-09C drop setelah verifikasi).
+- UI/PDF/export sensitif menampilkan No.KK/NIK termask.
+- Key hash: `SRT_IDENTITY_HASH_KEY` (fallback `APP_KEY`); rotasi key butuh rehash terencana.
+- Sebelum CR-09C: jalankan `srt:backfill-identity-hashes` dan pastikan `*_hash` tidak NULL.

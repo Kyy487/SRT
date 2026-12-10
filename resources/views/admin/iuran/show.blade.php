@@ -1,4 +1,4 @@
-@extends('layouts.srt')
+﻿@extends('layouts.srt')
 
 @section('title', 'Detail Tagihan Iuran')
 
@@ -7,9 +7,9 @@
         <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
             <div class="flex items-start justify-between gap-3">
                 <div>
-                    <h2 class="text-lg font-semibold text-slate-900">{{ $tagihan->type->label() }} — {{ $tagihan->periodLabel() }}</h2>
+                    <h2 class="text-lg font-semibold text-slate-900">{{ $tagihan->type->label() }} â€” {{ $tagihan->periodLabel() }}</h2>
                     <p class="text-sm text-slate-500">
-                        {{ $tagihan->family?->head_of_family_name }} · KK {{ $tagihan->family?->no_kk }} · {{ $tagihan->frequency->label() }}
+                        {{ $tagihan->family?->head_of_family_name }} Â· KK {{ $tagihan->family?->maskedNoKk() }} Â· {{ $tagihan->frequency->label() }}
                     </p>
                 </div>
                 <x-status :status="$tagihan->status" />
@@ -44,7 +44,7 @@
                             <div>
                                 <p class="font-medium text-slate-800">Rp{{ number_format($payment->paid_amount, 0, ',', '.') }}</p>
                                 <p class="text-xs text-slate-500">{{ $payment->paid_at->translatedFormat('d M Y') }}
-                                    @if ($payment->verifier) · oleh {{ $payment->verifier->name }} @endif</p>
+                                    @if ($payment->verifier) Â· oleh {{ $payment->verifier->name }} @endif</p>
                             </div>
                             <x-status :status="$payment->status" />
                         </div>
@@ -79,3 +79,4 @@
         <a href="{{ route('admin.iuran.index') }}" class="text-sm text-slate-600 hover:underline">Kembali</a>
     </div>
 @endsection
+

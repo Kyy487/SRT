@@ -5,7 +5,7 @@ Semua pesan berbahasa Indonesia. File divalidasi mime + ukuran.
 ## Register (`RegisterRequest`)
 | Field | Aturan |
 |---|---|
-| no_kk | required, digits:16 (tanpa unique; `no_kk` existing = bergabung ke KK) |
+| no_kk | required, digits:16 (tanpa unique; deteksi KK existing via `no_kk_hash`, fallback plaintext transisi) |
 | head_of_family_name | required_if KK baru, string, max:150 |
 | address_block | required_if KK baru, string, max:100 |
 | occupancy_status | required_if KK baru, in:tetap,kontrak,kos |
@@ -30,7 +30,7 @@ User baru dibuat role=warga, verification_status=unverified, member_id=null. Aut
 ## Verifikasi (`SubmitVerificationRequest`)
 | Field | Aturan |
 |---|---|
-| ktp_nik | required, digits:16 |
+| ktp_nik | required, digits:16 (disimpan juga sebagai `nik_hash`/`nik_last4` di payload) |
 | ktp_gender | required, in:L,P |
 | ktp_birth_date | required, date, before:today |
 | ktp_relationship | required, in:kepala_keluarga,istri,anak,famili_lain |

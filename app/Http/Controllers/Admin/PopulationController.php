@@ -6,6 +6,7 @@ use App\Enums\OccupancyStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Family;
 use App\Services\FamilyExportService;
+use App\Support\IdentityNumber;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -32,10 +33,12 @@ class PopulationController extends Controller
         $query = Family::query();
 
         if ($q = $request->string('q')->toString()) {
-            $query->where(function ($w) use ($q) {
-                $w->where('no_kk', 'like', "%{$q}%")
-                    ->orWhere('head_of_family_name', 'like', "%{$q}%")
-                    ->orWhere('address_block', 'like', "%{$q}%");
+            $normalized = IdentityNumber::normalize($q);
+            $noKkHash = strlen((string) $normalized) === 16 ? IdentityNumber::hash($normalized) : null;
+            $query->where(function ($w) use ($q, $noKkHash) {
+                $w->where('head_of_family_name', 'like', "%{$q}%")
+                    ->orWhere('address_block', 'like', "%{$q}%")
+                    ->when($noKkHash, fn ($inner) => $inner->orWhere('no_kk_hash', $noKkHash));
             });
         }
 

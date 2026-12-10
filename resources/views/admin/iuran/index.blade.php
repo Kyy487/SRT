@@ -1,4 +1,4 @@
-@extends('layouts.srt')
+﻿@extends('layouts.srt')
 
 @section('title', 'Iuran Sampah & Kas')
 
@@ -92,7 +92,7 @@
                         </td>
                         <td class="px-4 py-3">
                             <span class="font-medium text-slate-800">{{ $bill->family?->head_of_family_name }}</span>
-                            <span class="block text-xs text-slate-500">{{ $bill->family?->no_kk }}</span>
+                            <span class="block text-xs text-slate-500">{{ $bill->family?->maskedNoKk() }}</span>
                         </td>
                         <td class="px-4 py-3 text-slate-700">{{ $bill->type->label() }}</td>
                         <td class="px-4 py-3 text-slate-700">Rp{{ number_format($bill->amount, 0, ',', '.') }}</td>
@@ -133,7 +133,7 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($arrears as $row)
                         <tr>
-                            <td class="px-2 py-2 font-mono text-xs">{{ $row->no_kk }}</td>
+                            <td class="px-2 py-2 font-mono text-xs">{{ \App\Support\IdentityNumber::mask($row->no_kk) }}</td>
                             <td class="px-2 py-2 text-slate-700">{{ $row->head_of_family_name }}</td>
                             <td class="px-2 py-2 text-slate-600">{{ $row->address_block }}</td>
                             <td class="px-2 py-2 text-slate-600">{{ $row->open_bills }}</td>
@@ -147,3 +147,4 @@
         </div>
     </div>
 @endsection
+

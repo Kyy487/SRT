@@ -4,6 +4,7 @@ namespace App\Http\Requests\Auth;
 
 use App\Enums\OccupancyStatus;
 use App\Models\Family;
+use App\Support\IdentityNumber;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,11 +15,23 @@ class RegisterRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $noKk = IdentityNumber::normalize($this->input('no_kk'));
+        if ($noKk !== null) {
+            $this->merge(['no_kk' => $noKk]);
+        }
+    }
+
     public function rules(): array
     {
-        $noKk = $this->input('no_kk');
-        $familyExists = is_string($noKk) && $noKk !== ''
-            ? Family::where('no_kk', $noKk)->exists()
+        $noKk = is_string($this->input('no_kk')) ? $this->input('no_kk') : null;
+        $noKkHash = IdentityNumber::hash($noKk);
+        $familyExists = $noKkHash !== null
+            ? Family::query()
+                ->where('no_kk_hash', $noKkHash)
+                ->orWhere('no_kk', $noKk)
+                ->exists()
             : false;
 
         return [

@@ -11,6 +11,7 @@ use App\Models\DataUpdateRequest;
 use App\Models\Family;
 use App\Models\FamilyMember;
 use App\Models\User;
+use App\Support\IdentityNumber;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -25,8 +26,12 @@ class VerificationService
 
     public function submit(User $user, array $data, string $kkPath, string $ktpPath): void
     {
+        $nik = IdentityNumber::normalize($data['ktp_nik']);
+
         $payload = [
-            'nik' => $data['ktp_nik'],
+            'nik' => $nik,
+            'nik_hash' => IdentityNumber::hash($nik),
+            'nik_last4' => IdentityNumber::last4($nik),
             'gender' => $data['ktp_gender'],
             'birth_date' => $data['ktp_birth_date'],
             'relationship' => $data['ktp_relationship'],
@@ -89,7 +94,13 @@ class VerificationService
                     ]);
                 }
 
-                $existing = FamilyMember::where('nik', $payload['nik'])->first();
+                $nik = IdentityNumber::normalize($payload['nik'] ?? null);
+                $nikHash = IdentityNumber::hash($nik);
+
+                $existing = FamilyMember::query()
+                    ->when($nikHash, fn ($q) => $q->where('nik_hash', $nikHash)->orWhere('nik', $nik))
+                    ->when(! $nikHash, fn ($q) => $q->whereRaw('1 = 0'))
+                    ->first();
 
                 if ($existing && $existing->family_id !== $request->family_id) {
                     throw ValidationException::withMessages([
@@ -104,9 +115,14 @@ class VerificationService
                 }
 
                 if ($relationship === Relationship::KepalaKeluarga) {
-                    $otherHead = FamilyMember::where('family_id', $request->family_id)
+                    $otherHead = FamilyMember::query()
+                        ->where('family_id', $request->family_id)
                         ->where('relationship', Relationship::KepalaKeluarga)
-                        ->where('nik', '!=', $payload['nik'])
+                        ->when($nikHash, fn ($q) => $q->where(function ($inner) use ($nikHash) {
+                            $inner->where('nik_hash', '!=', $nikHash)->orWhereNull('nik_hash');
+                        })->where(function ($inner) use ($nik) {
+                            $inner->whereNull('nik')->orWhere('nik', '!=', $nik);
+                        }))
                         ->exists();
 
                     if ($otherHead) {
@@ -118,7 +134,7 @@ class VerificationService
 
                 $member = $existing ?? FamilyMember::create([
                     'family_id' => $request->family_id,
-                    'nik' => $payload['nik'],
+                    'nik' => $nik,
                     'full_name' => $request->requester->name,
                     'gender' => Gender::from($payload['gender']),
                     'birth_date' => $payload['birth_date'],
@@ -175,12 +191,21 @@ class VerificationService
         });
     }
 
-    private function pendingNikExists(string $nik): bool
+    private function pendingNikExists(?string $nik): bool
     {
+        $normalized = IdentityNumber::normalize($nik);
+        $hash = IdentityNumber::hash($normalized);
+
         return DataUpdateRequest::query()
             ->where('change_type', ChangeType::Verifikasi)
             ->where('status', RequestStatus::Pending)
-            ->where('payload->nik', $nik)
+            ->where(function ($query) use ($normalized, $hash): void {
+                $query->where('payload->nik', $normalized);
+
+                if ($hash !== null) {
+                    $query->orWhere('payload->nik_hash', $hash);
+                }
+            })
             ->exists();
     }
 

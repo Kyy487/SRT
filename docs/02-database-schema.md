@@ -38,20 +38,27 @@ families -> family_members -> users -> data_update_requests
 ```sql
 CREATE TABLE families (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  no_kk VARCHAR(16) NOT NULL,
+  no_kk VARCHAR(16) NOT NULL, -- CR-09A: plaintext sementara (kompatibilitas), read-path beralih ke hash (CR-09B)
+  no_kk_hash CHAR(64) NULL,
+  no_kk_encrypted TEXT NULL,
+  no_kk_last4 CHAR(4) NULL,
   head_of_family_name VARCHAR(150) NOT NULL,
   address_block VARCHAR(100) NOT NULL,
   occupancy_status ENUM('tetap','kontrak','kos') NOT NULL DEFAULT 'tetap',
   is_bansos_recipient TINYINT(1) NOT NULL DEFAULT 0,
   created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL,
   UNIQUE KEY uq_families_no_kk (no_kk),
+  UNIQUE KEY families_no_kk_hash_unique (no_kk_hash),
   KEY idx_families_occupancy (occupancy_status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE family_members (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   family_id BIGINT UNSIGNED NOT NULL,
-  nik VARCHAR(16) NOT NULL,
+  nik VARCHAR(16) NOT NULL, -- CR-09A: plaintext sementara (kompatibilitas), read-path beralih ke hash (CR-09B)
+  nik_hash CHAR(64) NULL,
+  nik_encrypted TEXT NULL,
+  nik_last4 CHAR(4) NULL,
   full_name VARCHAR(150) NOT NULL,
   gender ENUM('L','P') NOT NULL,
   birth_date DATE NOT NULL,
@@ -60,6 +67,7 @@ CREATE TABLE family_members (
   is_alive TINYINT(1) NOT NULL DEFAULT 1,
   created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL,
   UNIQUE KEY uq_members_nik (nik),
+  UNIQUE KEY family_members_nik_hash_unique (nik_hash),
   KEY idx_members_family (family_id),
   KEY idx_members_birth (birth_date),
   CONSTRAINT fk_members_family FOREIGN KEY (family_id)
@@ -175,7 +183,8 @@ CREATE TABLE announcements (
 ```
 
 ## Catatan
-- NIK/No.KK plaintext (enkripsi = Fase 3).
+- CR-09A (additive): `families.no_kk` dan `family_members.nik` mendapat kolom `*_hash` (HMAC SHA-256, unique), `*_encrypted` (Laravel Crypt), `*_last4`; plaintext masih disimpan sementara untuk kompatibilitas.
+- CR-09B: lookup/login/register/verifikasi/search/export memakai hash/masked; plaintext belum di-drop (CR-09C setelah verifikasi data).
 - Kategori usia dihitung dari `birth_date`, bukan kolom.
 - `users.family_id` TIDAK unik; satu KK dapat memiliki banyak akun.
 - `users.member_id` UNIQUE; satu anggota `family_members` hanya dapat memiliki satu akun.

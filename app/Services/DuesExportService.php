@@ -28,7 +28,7 @@ class DuesExportService
                     $bill->period_end->toDateString(),
                     $bill->frequency->label(),
                     $bill->type->label(),
-                    $bill->family->no_kk,
+                    $bill->family->maskedNoKk(),
                     $bill->family->head_of_family_name,
                     $bill->family->address_block,
                     $bill->amount,

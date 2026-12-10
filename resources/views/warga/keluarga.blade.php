@@ -1,4 +1,4 @@
-@extends('layouts.srt')
+﻿@extends('layouts.srt')
 
 @section('title', 'Data Keluarga')
 
@@ -12,7 +12,7 @@
     <div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
             <p class="text-sm text-slate-500">Nomor KK</p>
-            <p class="mt-1 font-semibold text-slate-900">{{ $family->no_kk }}</p>
+            <p class="mt-1 font-semibold text-slate-900">{{ $family->maskedNoKk() }}</p>
         </div>
         <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
             <p class="text-sm text-slate-500">Kepala Keluarga</p>
@@ -45,7 +45,7 @@
                 @forelse ($members as $member)
                     <tr class="{{ $member->is_alive ? '' : 'text-slate-400' }}">
                         <td class="px-4 py-3 font-medium text-slate-800">{{ $member->full_name }}</td>
-                        <td class="px-4 py-3 font-mono text-xs">{{ $member->nik }}</td>
+                        <td class="px-4 py-3 font-mono text-xs">{{ $member->maskedNik() }}</td>
                         <td class="px-4 py-3">{{ $member->relationship->label() }}</td>
                         <td class="px-4 py-3">{{ $member->gender->value }}</td>
                         <td class="px-4 py-3">{{ $member->age() }} th</td>
@@ -63,3 +63,4 @@
         </table>
     </div>
 @endsection
+

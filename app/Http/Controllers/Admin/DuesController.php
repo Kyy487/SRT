@@ -12,6 +12,7 @@ use App\Models\DuesPayment;
 use App\Services\DuesBillingService;
 use App\Services\DuesExportService;
 use App\Services\DuesPaymentService;
+use App\Support\IdentityNumber;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -141,9 +142,11 @@ class DuesController extends Controller
             ->when($request->string('frequency')->toString(), fn (Builder $query, string $frequency) => $query->where('frequency', $frequency))
             ->when($request->string('status')->toString(), fn (Builder $query, string $status) => $query->where('status', $status))
             ->when($request->string('q')->toString(), function (Builder $query, string $term) {
-                $query->whereHas('family', function (Builder $family) use ($term) {
-                    $family->where('no_kk', 'like', "%{$term}%")
-                        ->orWhere('head_of_family_name', 'like', "%{$term}%");
+                $normalized = IdentityNumber::normalize($term);
+                $noKkHash = strlen((string) $normalized) === 16 ? IdentityNumber::hash($normalized) : null;
+                $query->whereHas('family', function (Builder $family) use ($term, $noKkHash) {
+                    $family->where('head_of_family_name', 'like', "%{$term}%")
+                        ->when($noKkHash, fn ($inner) => $inner->orWhere('no_kk_hash', $noKkHash));
                 });
             })
             ->when($request->string('period')->toString(), function (Builder $query, string $period) {

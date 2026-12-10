@@ -1,4 +1,4 @@
-@extends('layouts.srt')
+﻿@extends('layouts.srt')
 
 @section('title', 'Permohonan Surat')
 
@@ -30,7 +30,7 @@
                     <tr>
                         <td class="px-4 py-3">
                             <p class="font-medium text-slate-800">{{ $letter->user->name }}</p>
-                            <p class="text-xs text-slate-500">{{ $letter->user->family->no_kk }}</p>
+                            <p class="text-xs text-slate-500">{{ $letter->user->family->maskedNoKk() }}</p>
                         </td>
                         <td class="px-4 py-3">{{ $letter->letter_type->label() }}</td>
                         <td class="px-4 py-3 text-slate-600">{{ $letter->created_at->translatedFormat('d M Y') }}</td>
@@ -50,3 +50,4 @@
 
     <div class="mt-4">{{ $letters->links() }}</div>
 @endsection
+

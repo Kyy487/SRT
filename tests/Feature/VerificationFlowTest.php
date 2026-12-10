@@ -249,4 +249,30 @@ class VerificationFlowTest extends TestCase
 
         app(VerificationService::class)->approve($request, $pengurus);
     }
+
+    public function test_approve_matches_member_by_hash_when_plaintext_nik_differs(): void
+    {
+        $family = Family::factory()->create();
+        $member = FamilyMember::factory()->create([
+            'family_id' => $family->id,
+            'nik' => '3273010101015555',
+            'full_name' => 'Hash User',
+            'birth_date' => '1995-05-10',
+        ]);
+        $user = User::factory()->unverified()->create(['family_id' => $family->id, 'name' => 'Hash User']);
+        $pengurus = User::factory()->pengurus()->create();
+
+        $request = $this->makeVerificationRequest($user, [
+            'nik' => '3273010101015555',
+            'relationship' => $member->relationship->value,
+            'gender' => $member->gender->value,
+            'birth_date' => '1995-05-10',
+        ]);
+
+        FamilyMember::query()->whereKey($member->id)->update(['nik' => '0000000000005555']);
+
+        app(VerificationService::class)->approve($request, $pengurus);
+
+        $this->assertSame($member->id, $user->fresh()->member_id);
+    }
 }

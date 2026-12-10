@@ -20,6 +20,7 @@
 - ADR-17 Multi-akun per KK: 1 akun per NIK/anggota (ADR-17-multi-account.md)
 - ADR-18 PWA installable + offline fallback aman (ADR-18-pwa.md)
 - ADR-19 Kompresi upload foto sisi klien (ADR-19-upload-compression.md)
+- ADR-20 Hash/encrypt identitas No.KK/NIK + masking (ADR-20-identity-hash-masking.md)
 
 Detail keputusan tercatat di `01-architecture.md` dan `13-changelog.md`.
 Perubahan ADR wajib melalui Change Request (lihat `12-ai-contract.md`).

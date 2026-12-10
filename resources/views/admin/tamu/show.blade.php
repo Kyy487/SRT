@@ -1,4 +1,4 @@
-@extends('layouts.srt')
+﻿@extends('layouts.srt')
 
 @section('title', 'Tinjau Laporan Tamu')
 
@@ -44,7 +44,7 @@
                 </div>
                 <div>
                     <dt class="text-slate-500">KK</dt>
-                    <dd class="text-slate-800">{{ $tamu->family?->no_kk ?? '-' }}</dd>
+                    <dd class="text-slate-800">{{ $tamu->family?->maskedNoKk() ?? '-' }}</dd>
                 </div>
                 <div>
                     <dt class="text-slate-500">Kepala Keluarga</dt>
@@ -89,3 +89,4 @@
         <a href="{{ route('admin.tamu.index') }}" class="text-sm text-slate-600 hover:underline">Kembali</a>
     </div>
 @endsection
+

@@ -125,6 +125,32 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_kk_and_nik_login_uses_hash_when_plaintext_differs(): void
+    {
+        $family = Family::factory()->create(['no_kk' => '3273010101010001']);
+        $member = FamilyMember::factory()->create([
+            'family_id' => $family->id,
+            'nik' => '3273010101010002',
+        ]);
+        $user = User::factory()->create([
+            'family_id' => $family->id,
+            'member_id' => $member->id,
+        ]);
+
+        Family::query()->whereKey($family->id)->update(['no_kk' => '0000000000000001']);
+        FamilyMember::query()->whereKey($member->id)->update(['nik' => '0000000000000002']);
+
+        $response = $this->post('/login', [
+            'mode' => 'kk',
+            'no_kk' => '3273010101010001',
+            'nik' => '3273010101010002',
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticatedAs($user);
+        $response->assertRedirect(route('dashboard', absolute: false));
+    }
+
     public function test_users_can_logout(): void
     {
         $user = User::factory()->create();

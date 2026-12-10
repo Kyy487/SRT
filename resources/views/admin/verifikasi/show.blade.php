@@ -1,4 +1,4 @@
-@extends('layouts.srt')
+﻿@extends('layouts.srt')
 
 @section('title', 'Tinjau Verifikasi')
 
@@ -8,7 +8,7 @@
             <div class="flex items-start justify-between">
                 <div>
                     <h2 class="text-lg font-semibold text-slate-900">{{ $request->requester->name }}</h2>
-                    <p class="text-sm text-slate-500">{{ $request->requester->email }} · {{ $request->requester->phone_whatsapp }}</p>
+                    <p class="text-sm text-slate-500">{{ $request->requester->email }} Â· {{ $request->requester->phone_whatsapp }}</p>
                 </div>
                 <x-status :status="$request->status" />
             </div>
@@ -16,11 +16,11 @@
             <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                 <div>
                     <dt class="text-slate-500">NIK</dt>
-                    <dd class="font-mono text-slate-800">{{ $request->payload['nik'] ?? '-' }}</dd>
+                    <dd class="font-mono text-slate-800">{{ \App\Support\IdentityNumber::mask($request->payload['nik'] ?? null) ?? (($request->payload['nik_last4'] ?? null) ? '************'.$request->payload['nik_last4'] : '-') }}</dd>
                 </div>
                 <div>
                     <dt class="text-slate-500">No. KK</dt>
-                    <dd class="font-mono text-slate-800">{{ $request->requester->family->no_kk }}</dd>
+                    <dd class="font-mono text-slate-800">{{ $request->requester->family->maskedNoKk() }}</dd>
                 </div>
                 <div>
                     <dt class="text-slate-500">Akun di KK</dt>
@@ -75,3 +75,4 @@
         <a href="{{ route('admin.verifikasi.index') }}" class="text-sm text-slate-600 hover:underline">Kembali</a>
     </div>
 @endsection
+

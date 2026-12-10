@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\OccupancyStatus;
+use App\Support\IdentityNumber;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -23,8 +24,29 @@ class Family extends Model
     {
         return [
             'occupancy_status' => OccupancyStatus::class,
-            'is_bansos_recipient' => 'boolean',
         ];
+    }
+
+    public function plainNoKk(): ?string
+    {
+        return $this->no_kk ?? IdentityNumber::decrypt($this->no_kk_encrypted);
+    }
+
+    public function maskedNoKk(): string
+    {
+        return IdentityNumber::mask($this->plainNoKk()) ?? '************'.($this->no_kk_last4 ?? '????');
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $family): void {
+            $normalized = IdentityNumber::normalize($family->no_kk);
+
+            $family->no_kk = $normalized;
+            $family->no_kk_hash = IdentityNumber::hash($normalized);
+            $family->no_kk_encrypted = IdentityNumber::encrypt($normalized);
+            $family->no_kk_last4 = IdentityNumber::last4($normalized);
+        });
     }
 
     public function users(): HasMany

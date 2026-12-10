@@ -25,7 +25,7 @@ class FamilyExportService
                 $lansia = $members->filter(fn ($m) => $m->birth_date->age >= 60)->count();
 
                 fputcsv($out, [
-                    $family->no_kk,
+                    $family->maskedNoKk(),
                     $family->head_of_family_name,
                     $family->address_block,
                     $family->occupancy_status->label(),

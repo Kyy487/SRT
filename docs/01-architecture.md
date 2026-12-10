@@ -95,3 +95,5 @@ SRT_DUES_* / SRT_BACKUP_KEEP / SRT_MYSQLDUMP_PATH
 | ADR-16 | Dashboard analitik agregat read-only, tanpa tabel baru |
 | ADR-17 | Multi-akun per KK: 1 akun per NIK/anggota, `users.member_id` UNIQUE, lock `families` saat approve |
 | ADR-18 | PWA installable + offline fallback; cache hanya aset statis, tanpa cache data sensitif |
+| ADR-19 | Kompresi upload foto sisi klien (Canvas) |
+| ADR-20 | Hash/encrypt No.KK/NIK + masking; read-path hash (CR-09A/B), drop plaintext menyusul (CR-09C) |

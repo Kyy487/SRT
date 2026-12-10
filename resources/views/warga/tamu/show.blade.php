@@ -1,4 +1,4 @@
-@extends('layouts.srt')
+﻿@extends('layouts.srt')
 
 @section('title', 'Detail Tamu')
 
@@ -44,7 +44,7 @@
                 </div>
                 <div>
                     <dt class="text-slate-500">KK</dt>
-                    <dd class="text-slate-800">{{ $tamu->family?->no_kk ?? '-' }}</dd>
+                    <dd class="text-slate-800">{{ $tamu->family?->maskedNoKk() ?? '-' }}</dd>
                 </div>
                 @if ($tamu->notes)
                     <div class="sm:col-span-2">
@@ -73,3 +73,4 @@
         <a href="{{ route('tamu.index') }}" class="text-sm text-slate-600 hover:underline">Kembali</a>
     </div>
 @endsection
+

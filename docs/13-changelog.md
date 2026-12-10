@@ -1,17 +1,17 @@
-# 13 â€” Changelog
+# 13 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Changelog
 
-## 2026-12-09 â€” v1.0 Rancangan dikunci
+## 2026-12-09 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â v1.0 Rancangan dikunci
 - Tambah verifikasi identitas akun (NIK + foto KK/KTP, gate `verified`).
 - Hapus peran jabatan `bendahara`.
 - Arsitektur final: Laravel Blade + MySQL, auth sesi.
 - Kontrak HTTP/API + Kontrak AI.
 
-## 2026-12-09 â€” v1.1 Amandemen verifikasi
+## 2026-12-09 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â v1.1 Amandemen verifikasi
 - Verifikasi boleh oleh anggota KK mana pun yang dewasa (>=17 th / menikah).
 - Approve membuat `family_members` dari data verifikasi (bukan menimpa kepala_keluarga).
 - Register tidak lagi mengumpulkan identitas diri (pindah ke verifikasi).
 
-## 2026-12-09 â€” v1.2 Payload pending + member_id + login
+## 2026-12-09 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â v1.2 Payload pending + member_id + login
 - Pending verifikasi disimpan di `data_update_requests.payload_json` (`change_type=verifikasi`).
 - `users.member_id` (UNIQUE, NULLABLE) ditautkan saat approve dalam 1 DB transaction.
 - `families(1)-N users` dipertahankan; 1 akun/KK ditegakkan di FormRequest/Service.
@@ -20,12 +20,12 @@
 - Derivatif G dikonfirmasi: `ChangeType=verifikasi`, path foto di `payload_json`,
   apply transaksional saat approve (pindah -> `is_alive=false`), tolak register bila `no_kk` ada.
 
-## 2026-12-09 â€” Implementasi Fase 1
+## 2026-12-09 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Implementasi Fase 1
 - Scaffold Laravel 12 + Breeze + paket (dompdf, qrcode).
 - Migrasi 8 tabel, enum, model, service, policy, controller, view.
 - Seeder demo, test, pint.
 
-## 2026-12-09 â€” Implementasi Fase 1 (selesai)
+## 2026-12-09 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Implementasi Fase 1 (selesai)
 - Auth: login dua mode (email/KK+NIK), redirect berbasis status verifikasi & peran,
   register KK + anti-duplikat `no_kk`, alur `/verifikasi` (submit + approve/reject).
 - FormRequest: verifikasi, perubahan data (bayi vs anggota), surat, agenda, pengumuman.
@@ -78,7 +78,7 @@
   `selesai|dibatalkan`, dan mengekspor CSV.
 - Tambah `GuestReportService` (transaksi + `lockForUpdate`), `GuestReportExportService`,
   `GuestReportPolicy`, FormRequest, controller warga/admin, route, navigasi, dan view.
-- Dashboard warga/pengurus menampilkan kartu â€œTamu Hari Iniâ€; badge status diperluas.
+- Dashboard warga/pengurus menampilkan kartu ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“Tamu Hari IniÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â; badge status diperluas.
 - Data demo: laporan tamu hari ini, besok, dan dibatalkan; dokumentasi `00-06`, `09`, `11`,
   `13`, `14`, `15`, `16`, README, dan ADR-15 diperbarui.
 - Tes: +11 feature test (`GuestReportFlowTest`); `php artisan test` 66 lulus
@@ -104,7 +104,7 @@
 - Lock `users` saat submit dan lock `families` saat approve; tolak NIK pending, NIK
   lintas KK, anggota yang sudah punya akun, dan kepala keluarga ganda.
 - Tampilkan jumlah akun per KK di kependudukan dan detail verifikasi; perbarui copy
-  register/login menjadi â€œDaftar / Gabung KKâ€.
+  register/login menjadi ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“Daftar / Gabung KKÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â.
 - Tanpa tabel/kolom baru. Dokumen `00-06`, `09`, `11`, `13`, `14`, `16`, README,
   dan ADR-17 diperbarui.
 - Tes: +8 feature test; `php artisan test` 78 lulus (272 assertions), `pint` bersih,
@@ -135,3 +135,25 @@
   `10`, `11`, `13`, `14-adr`, README, dan ADR-19 diperbarui.
 - Tes: +2 feature test; `php artisan test` 84 lulus (324 assertions), `pint` bersih,
   `view:cache`/`view:clear` OK, `npm run build` OK.
+
+## 2026-12-10 - Runbook & CR-09A (Additive Identity Hash)
+- Tambah `docs/17-runbook.md`: preflight wajib sebelum jalan, langkah run lokal/dev,
+  smoke check, verifikasi sebelum commit/push, dan troubleshooting (termasuk migration pending).
+- Update `README.md` dan `docs/15-operations-hardening.md` untuk merujuk runbook dan
+  urutan CI build-before-test.
+- CR-09A (additive, tanpa drop plaintext): migration kolom `*_hash/*_encrypted/*_last4`
+  untuk `families.no_kk` dan `family_members.nik`, dual-write model, util `IdentityNumber`,
+  command `srt:backfill-identity-hashes`, dan payload verifikasi menyimpan `nik_hash/nik_last4`.
+- Tes: +2 feature test; `php artisan test` 86 lulus (338 assertions), `pint` bersih,
+  `view:cache`/`view:clear` OK, `npm run build` OK.
+
+## 2026-12-10 - CR-09B (Read Path Hash + Masking)
+- Lookup/login/register/verifikasi/perubahan-data/admin search memakai `no_kk_hash`/`nik_hash`
+  (fallback plaintext untuk kompatibilitas transisi; plaintext belum di-drop).
+- Tampilan KK/NIK di dashboard/admin/PDF/export sensitif dimask (`************1234`);
+  payload verifikasi menampilkan NIK termask.
+- `Family::maskedNoKk()/plainNoKk()` dan `FamilyMember::maskedNik()/plainNik()` ditambah.
+- Search KK admin pakai hash exact-match saat input 16 digit (bukan partial plaintext).
+- Test matrix CR-09B: login KK+NIK, register gabung KK, dan approve verifikasi tetap berhasil
+  saat plaintext NIK/No.KK berbeda tapi hash cocok (simulasi kondisi pasca-switch).
+- Tes: `php artisan test` 89 lulus (350 assertions), Pint bersih, `view:cache` OK.

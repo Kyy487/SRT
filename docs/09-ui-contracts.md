@@ -13,7 +13,7 @@ status badge berteks (bukan warna saja); paginasi 15/halaman.
 | Halaman | Data | Aksi |
 |---|---|---|
 | Dashboard | ringkasan KK, surat terbaru, agenda terdekat | navigasi |
-| KK Digital | family + members + kategori usia | ajukan perubahan |
+| KK Digital | family + members + kategori usia (No.KK/NIK termask) | ajukan perubahan |
 | Perubahan Data | riwayat + status | buat pengajuan |
 | Surat (index) | list + status badge | buat/lihat/unduh |
 | Surat (create) | form jenis + upload | kirim (<=3 langkah) |

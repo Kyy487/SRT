@@ -1,4 +1,4 @@
-@extends('layouts.srt')
+﻿@extends('layouts.srt')
 
 @section('title', 'Pengaduan Warga')
 
@@ -33,8 +33,8 @@
                     <div>
                         <p class="font-semibold text-slate-900">{{ $item->title }}</p>
                         <p class="text-xs text-slate-500">
-                            {{ $item->category->label() }} · {{ $item->reporter?->name }} · KK {{ $item->family?->no_kk }}
-                            · {{ $item->created_at->translatedFormat('d M Y, H:i') }}
+                            {{ $item->category->label() }} Â· {{ $item->reporter?->name }} Â· KK {{ $item->family?->maskedNoKk() }}
+                            Â· {{ $item->created_at->translatedFormat('d M Y, H:i') }}
                         </p>
                     </div>
                     <x-status :status="$item->status" />
@@ -49,3 +49,4 @@
 
     <div class="mt-4">{{ $complaints->links() }}</div>
 @endsection
+

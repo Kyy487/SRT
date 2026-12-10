@@ -1,4 +1,4 @@
-@extends('layouts.srt')
+﻿@extends('layouts.srt')
 
 @section('title', 'Data Kependudukan')
 
@@ -42,7 +42,7 @@
             <tbody class="divide-y divide-slate-100">
                 @forelse ($families as $family)
                     <tr>
-                        <td class="px-4 py-3 font-mono text-xs">{{ $family->no_kk }}</td>
+                        <td class="px-4 py-3 font-mono text-xs">{{ $family->maskedNoKk() }}</td>
                         <td class="px-4 py-3 font-medium text-slate-800">{{ $family->head_of_family_name }}</td>
                         <td class="px-4 py-3">{{ $family->address_block }}</td>
                         <td class="px-4 py-3">{{ $family->occupancy_status->label() }}</td>
@@ -64,3 +64,4 @@
 
     <div class="mt-4">{{ $families->links() }}</div>
 @endsection
+

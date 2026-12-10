@@ -42,13 +42,74 @@ reject -> verification_status=rejected; request rejected + admin_notes
 ```
 Satu KK boleh memiliki banyak akun, tetapi satu NIK/anggota hanya boleh punya satu akun.
 
-`payload`:
+`payload` (CR-09A/B):
 ```json
-{ "nik": "3273...", "gender": "L", "birth_date": "1995-04-12",
+{ "nik": "3273...", "nik_hash": "<hmac-sha256>", "nik_last4": "1234",
+  "gender": "L", "birth_date": "1995-04-12",
   "relationship": "kepala_keluarga",
   "kk_photo_path": "verifications/12/kk.jpg",
   "ktp_photo_path": "verifications/12/ktp.jpg" }
 ```
+Catatan: `nik` plaintext masih disimpan sementara untuk kompatibilitas; cek duplikat/pending memakai `nik_hash` (fallback plaintext). UI admin menampilkan NIK termask.
+
+## RBAC (2 peran)
+| Modul | warga | pengurus |
+|---|---|---|
+| KK digital | lihat sendiri | lihat semua (admin) |
+| Perubahan data | ajukan | review/approve/reject |
+| Surat | ajukan, lacak, unduh | review, terbitkan |
+| Kalender/Pengumuman | lihat | CRUD |
+| Verifikasi akun | submit | review/approve/reject |
+| Kependudukan + export | – | ya |
+| Lapor tamu | lapor, lihat KK sendiri, batalkan saat masih `dilaporkan` | lihat semua, ubah status, export CSV |
+| Dashboard analitik | – | ya (filter periode, agregat read-only) |
+
+`jabatan` (`ketua_rt`/`sekretaris`) hanya untuk penandatangan PDF (ketua fallback sekretaris).
+
+## Policy
+| Policy | Method | Aturan |
+|---|---|---|
+| LetterPolicy::view | show/pdf | pemilik ATAU role=pengurus |
+| LetterPolicy::manage | process/approve/reject | role=pengurus |
+| DataUpdateRequestPolicy::manage | approve/reject | role=pengurus |
+| FamilyPolicy::viewOwn | keluarga.show | user.family_id = family.id |
+
+## Policy Fase 2
+- `ComplaintPolicy`: `view` = pengurus atau KK pemilik; `manage` = pengurus.
+- `DuesBillPolicy`: `view` = pengurus atau KK pemilik; `pay` = warga pemilik KK
+  dan tagihan belum lunas; `manage` = pengurus.
+- `DuesPaymentPolicy`: `view` = pengurus atau KK pemilik tagihan; `verify` = pengurus.
+- `GuestReportPolicy`: `view` = pengurus atau KK pemilik; `manage` = pengurus;
+  `cancel` = KK pemilik dan status masih `dilaporkan`.
+- Route `role:pengurus` tetap menjadi lapis pertama; controller memanggil `Gate::authorize`
+  untuk pertahanan berlapis.
+- `AnalyticsController` memakai route `role:pengurus` + `abort_unless(isPengurus(), 403)`;
+  tidak ada policy khusus karena hanya membaca agregat.
+
+## Middleware & Hardening
+- `SecurityHeaders` ditambahkan ke grup `web`: `X-Content-Type-Options`, `X-Frame-Options`,
+  `Referrer-Policy`, `Permissions-Policy`; HSTS hanya pada request HTTPS.
+- Produksi memaksa skema URL HTTPS melalui `AppServiceProvider`.
+- Form pengaduan dan pembayaran dibatasi `throttle:20,1`.`payload` (CR-09A/B):
+```json
+{ "nik": "3273...", "nik_hash": "<hmac-sha256>", "nik_last4": "1234",
+  "gender": "L", "birth_date": "1995-04-12",
+  "relationship": "kepala_keluarga",
+  "kk_photo_path": "verifications/12/kk.jpg",
+  "ktp_photo_path": "verifications/12/ktp.jpg" }
+```
+Catatan: `nik` plaintext masih disimpan sementara untuk kompatibilitas; cek duplikat/pending memakai `nik_hash` (fallback plaintext). UI admin menampilkan NIK termask.
+Satu KK boleh memiliki banyak akun, tetapi satu NIK/anggota hanya boleh punya satu akun.
+
+`payload` (CR-09A/B):
+```json
+{ "nik": "3273...", "nik_hash": "<hmac-sha256>", "nik_last4": "1234",
+  "gender": "L", "birth_date": "1995-04-12",
+  "relationship": "kepala_keluarga",
+  "kk_photo_path": "verifications/12/kk.jpg",
+  "ktp_photo_path": "verifications/12/ktp.jpg" }
+```
+Catatan: `nik` plaintext masih disimpan sementara untuk kompatibilitas; cek duplikat/pending memakai `nik_hash` (fallback plaintext). UI admin menampilkan NIK termask.
 
 ## RBAC (2 peran)
 | Modul | warga | pengurus |

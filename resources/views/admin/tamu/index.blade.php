@@ -1,4 +1,4 @@
-@extends('layouts.srt')
+﻿@extends('layouts.srt')
 
 @section('title', 'Laporan Tamu')
 
@@ -57,7 +57,7 @@
                         </td>
                         <td class="px-4 py-3 text-slate-700">{{ $report->guest_count }} orang</td>
                         <td class="px-4 py-3 text-slate-700">{{ $report->purpose }}</td>
-                        <td class="px-4 py-3 text-slate-700">{{ $report->family?->no_kk ?? '-' }}</td>
+                        <td class="px-4 py-3 text-slate-700">{{ $report->family?->maskedNoKk() ?? '-' }}</td>
                         <td class="px-4 py-3"><x-status :status="$report->status" /></td>
                         <td class="px-4 py-3 text-right">
                             <a href="{{ route('admin.tamu.show', $report) }}" class="text-sm text-emerald-700 hover:underline">Tinjau</a>
@@ -74,3 +74,4 @@
 
     <div class="mt-4">{{ $reports->links() }}</div>
 @endsection
+

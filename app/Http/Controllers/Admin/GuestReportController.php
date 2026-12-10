@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateGuestReportStatusRequest;
 use App\Models\GuestReport;
 use App\Services\GuestReportExportService;
 use App\Services\GuestReportService;
+use App\Support\IdentityNumber;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -91,12 +92,14 @@ class GuestReportController extends Controller
             ->when($status, fn (Builder $query) => $query->where('status', $status))
             ->when($date, fn (Builder $query) => $query->whereDate('visit_at', $date))
             ->when($q, function (Builder $query) use ($q) {
-                $query->where(function (Builder $query) use ($q) {
+                $normalized = IdentityNumber::normalize($q);
+                $noKkHash = strlen((string) $normalized) === 16 ? IdentityNumber::hash($normalized) : null;
+                $query->where(function (Builder $query) use ($q, $noKkHash) {
                     $query->where('guest_name', 'like', "%{$q}%")
                         ->orWhere('guest_phone', 'like', "%{$q}%")
                         ->orWhereHas('family', fn (Builder $query) => $query
-                            ->where('no_kk', 'like', "%{$q}%")
-                            ->orWhere('head_of_family_name', 'like', "%{$q}%"));
+                            ->where('head_of_family_name', 'like', "%{$q}%")
+                            ->when($noKkHash, fn ($inner) => $inner->orWhere('no_kk_hash', $noKkHash)));
                 });
             });
     }

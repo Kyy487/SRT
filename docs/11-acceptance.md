@@ -75,3 +75,11 @@
 52. PDF tidak dikompresi dan tetap lolos validasi.
 53. Jika kompresi gagal/tidak didukung, file asli tetap dipakai; validasi server-side tetap final.
 54. Tidak ada dependency baru; test, Pint, view cache, dan build lulus.
+
+## Kriteria Tambahan Fase 3 (CR-09A/B)
+55. Migration additive menambah `*_hash/*_encrypted/*_last4` untuk `families.no_kk` dan `family_members.nik`; plaintext lama tidak dihapus.
+56. `srt:backfill-identity-hashes` mengisi kolom hash/encrypted/last4 untuk data existing (idempotent).
+57. Login KK+NIK, register gabung KK, verifikasi (submit/approve/pending-check), dan perubahan-data lookup berhasil via hash (fallback plaintext transisi).
+58. Tampilan UI/PDF/export sensitif menampilkan No.KK/NIK termask; payload verifikasi menampilkan NIK termask.
+59. Pencarian admin berbasis No.KK memakai exact match hash saat input 16 digit.
+60. CR-09C (drop plaintext) belum dilakukan sebelum verifikasi data dan approval eksplisit.

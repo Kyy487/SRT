@@ -43,7 +43,7 @@ class GuestReportExportService
                     $report->leave_at?->format('Y-m-d H:i') ?? '',
                     $report->vehicle_plate ?? '',
                     $report->status->label(),
-                    $report->family?->no_kk ?? '',
+                    $report->family?->maskedNoKk() ?? '',
                     $report->family?->head_of_family_name ?? '',
                     $report->reporter?->name ?? '',
                     $report->notes ?? '',

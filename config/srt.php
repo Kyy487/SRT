@@ -24,4 +24,6 @@ return [
         'keep' => (int) env('SRT_BACKUP_KEEP', 7),
         'mysqldump' => env('SRT_MYSQLDUMP_PATH', 'mysqldump'),
     ],
+
+    'identity_hash_key' => env('SRT_IDENTITY_HASH_KEY'),
 ];

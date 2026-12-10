@@ -1,4 +1,4 @@
-@extends('layouts.srt')
+﻿@extends('layouts.srt')
 
 @section('title', 'Proses Surat')
 
@@ -8,7 +8,7 @@
             <div class="flex items-start justify-between">
                 <div>
                     <h2 class="text-lg font-semibold text-slate-900">{{ $surat->letter_type->label() }}</h2>
-                    <p class="text-sm text-slate-500">Pemohon: {{ $surat->user->name }} · KK {{ $surat->user->family->no_kk }}</p>
+                    <p class="text-sm text-slate-500">Pemohon: {{ $surat->user->name }} Â· KK {{ $surat->user->family->maskedNoKk() }}</p>
                 </div>
                 <x-status :status="$surat->status" />
             </div>
@@ -20,7 +20,7 @@
                 </div>
                 <div>
                     <dt class="text-slate-500">Nomor Surat</dt>
-                    <dd class="font-mono text-slate-800">{{ $surat->letter_number ?? '—' }}</dd>
+                    <dd class="font-mono text-slate-800">{{ $surat->letter_number ?? 'â€”' }}</dd>
                 </div>
                 <div class="sm:col-span-2">
                     <dt class="text-slate-500">Keperluan</dt>
@@ -69,3 +69,4 @@
         <a href="{{ route('admin.surat.index') }}" class="text-sm text-slate-600 hover:underline">Kembali</a>
     </div>
 @endsection
+

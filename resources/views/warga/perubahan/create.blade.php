@@ -1,4 +1,4 @@
-@extends('layouts.srt')
+﻿@extends('layouts.srt')
 
 @section('title', 'Ajukan Perubahan Data')
 
@@ -86,10 +86,10 @@
                 <x-input-label for="member_id" value="Pilih Anggota" />
                 <select id="member_id" name="member_id"
                         class="mt-1 block w-full rounded-md border-slate-300 focus:border-emerald-500 focus:ring-emerald-500">
-                    <option value="">â€” Pilih anggota â€”</option>
+                    <option value="">Ã¢â‚¬â€ Pilih anggota Ã¢â‚¬â€</option>
                     @foreach ($members as $member)
                         <option value="{{ $member->id }}" @selected((string) old('member_id') === (string) $member->id)>
-                            {{ $member->full_name }} ({{ $member->nik }})
+                            {{ $member->full_name }} ({{ $member->maskedNik() }})
                         </option>
                     @endforeach
                 </select>
@@ -114,3 +114,4 @@
         </div>
     </form>
 @endsection
+

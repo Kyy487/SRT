@@ -183,7 +183,8 @@ class DuesFlowTest extends TestCase
         $response = $this->actingAs($pengurus)->get(route('admin.iuran.export'));
 
         $response->assertOk();
-        $this->assertStringContainsString($bill->family->no_kk, $response->streamedContent());
+        $this->assertStringContainsString($bill->family->maskedNoKk(), $response->streamedContent());
+        $this->assertStringNotContainsString($bill->family->no_kk, $response->streamedContent());
         $this->assertStringContainsString('Nominal', $response->streamedContent());
     }
 }

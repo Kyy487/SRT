@@ -35,16 +35,24 @@
 
 ## CI
 - GitHub Actions `.github/workflows/ci.yml` berjalan pada push/PR ke `main`.
-- Langkah: `composer install`, `php artisan test`, `vendor/bin/pint --test`,
-  `php artisan view:cache`, `npm ci`, dan `npm run build`.
+- Langkah: `composer install`, prepare env, install frontend (`npm ci`) + `npm run build`,
+  lalu `php artisan test`, `vendor/bin/pint --test`, dan `php artisan view:cache`.
+- Build asset dijalankan sebelum test karena view Blade memakai `@vite(...)`.
 - Test memakai SQLite `:memory:` dari `phpunit.xml`; tidak membutuhkan service MySQL.
 
 ## Monitoring
 - Health endpoint Laravel: `GET /up`.
 - Scheduler butuh satu cron di server: `* * * * * php artisan schedule:run`.
 
+## Run/Preflight (Lokal & Deploy)
+- Ikuti checklist eksekusi di `docs/17-runbook.md` sebelum menjalankan aplikasi.
+- Cek `git status`, `.env`, koneksi DB target, dan `php artisan migrate:status` sebelum `migrate`.
+- Setelah migration additive identitas (CR-09A), jalankan `php artisan srt:backfill-identity-hashes`.
+- Jangan jalankan `migrate:fresh` pada DB yang berisi data penting.
+
 ## Checklist Produksi
 - Set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://...`.
+- Backup DB sebelum deploy/migration.
 - Pastikan `mysqldump` tersedia dan path benar.
 - Pastikan storage privat tidak dipublikasikan; jalankan `php artisan storage:link` untuk aset publik saja.
 - Pastikan cron scheduler aktif dan folder backup punya permission tulis.

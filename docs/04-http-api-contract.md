@@ -16,7 +16,7 @@ Monolith server-side: "API" = kontrak HTTP internal + 1 endpoint JSON publik.
 | A | `email` + `password` | semua status (termasuk unverified) |
 | B | `no_kk` + `nik` + `password` | hanya bila `member_id` ada (approved) |
 
-Mode B resolve: `families.no_kk` -> `family_members.nik` -> `users.member_id`.
+Mode B resolve (CR-09B): lookup `families.no_kk_hash` -> `family_members.nik_hash` -> `users.member_id` (fallback plaintext sementara untuk transisi).
 
 ## Endpoint Publik & Auth
 | Method | Path | Body | Sukses | Error |

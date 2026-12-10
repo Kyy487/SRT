@@ -1,4 +1,4 @@
-@extends('layouts.srt')
+﻿@extends('layouts.srt')
 
 @section('title', 'Perubahan Data Warga')
 
@@ -8,8 +8,8 @@
             <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        <p class="font-semibold text-slate-900">{{ $item->change_type->label() }} — {{ $item->requester->name }}</p>
-                        <p class="text-xs text-slate-500">KK {{ $item->requester->family->no_kk }} · {{ $item->created_at->translatedFormat('d M Y, H:i') }}</p>
+                        <p class="font-semibold text-slate-900">{{ $item->change_type->label() }} â€” {{ $item->requester->name }}</p>
+                        <p class="text-xs text-slate-500">KK {{ $item->requester->family->maskedNoKk() }} Â· {{ $item->created_at->translatedFormat('d M Y, H:i') }}</p>
                     </div>
                     <x-status :status="$item->status" />
                 </div>
@@ -44,3 +44,4 @@
 
     <div class="mt-4">{{ $requests->links() }}</div>
 @endsection
+

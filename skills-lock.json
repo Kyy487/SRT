@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "agent-browser": {
+      "commit": "fd77245d0d287c96cf6810a1ef0baa41d11cf9bb",
+      "computedHash": "a0dfac7503f69bcf529b2660fc79964064c4f179eb65695904ddc45fc0d99d20",
+      "skillPath": "skills/agent-browser/SKILL.md",
+      "source": "vercel-labs/agent-browser",
+      "sourceType": "github"
+    },
+    "hyperframes": {
+      "commit": "6f6448f485bf2d1d40f91e0e4580f519ae13808b",
+      "computedHash": "9fcef64669b8cd81b7fefe86570b5c27c76f62d52f1f1f7ed1c66ad9ea07a002",
+      "skillPath": "skills/hyperframes/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "media-use": {
+      "commit": "6f6448f485bf2d1d40f91e0e4580f519ae13808b",
+      "computedHash": "0e863d6f62c1ecf9f8a675436a6fcbf562d762a4a99831261cb7bba9c670a7d2",
+      "skillPath": "skills/media-use/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

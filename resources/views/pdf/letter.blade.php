@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
@@ -44,11 +44,11 @@
         </tr>
         <tr>
             <td class="label">NIK</td><td class="sep">:</td>
-            <td>{{ $letter->member?->nik ?? $letter->user->member?->nik ?? '-' }}</td>
+            <td>{{ $letter->member?->maskedNik() ?? $letter->user->member?->maskedNik() ?? '-' }}</td>
         </tr>
         <tr>
             <td class="label">Nomor KK</td><td class="sep">:</td>
-            <td>{{ $letter->user->family?->no_kk ?? '-' }}</td>
+            <td>{{ $letter->user->family?->maskedNoKk() ?? '-' }}</td>
         </tr>
         <tr>
             <td class="label">Alamat</td><td class="sep">:</td>
@@ -79,3 +79,4 @@
     </table>
 </body>
 </html>
+

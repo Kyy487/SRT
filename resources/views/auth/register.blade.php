@@ -1,7 +1,8 @@
-<x-guest-layout>
-    <div class="mb-6 text-center">
-        <h2 class="text-lg font-semibold text-slate-900">Daftar Akun Warga</h2>
-        <p class="mt-1 text-sm text-slate-500">Satu akun per anggota keluarga. Data diverifikasi pengurus.</p>
+﻿<x-guest-layout>
+    <div class="mb-6">
+        <p class="text-sm font-semibold text-emerald-800">SRT Digital</p>
+        <h1 class="mt-1 text-2xl font-semibold tracking-tight text-slate-900">Daftar Akun Warga</h1>
+        <p class="mt-2 text-sm leading-6 text-slate-600">Satu akun untuk satu anggota keluarga. Data akan dicek oleh pengurus RT.</p>
     </div>
 
     <form method="POST" action="{{ route('register') }}" class="space-y-4">
@@ -12,15 +13,15 @@
             <x-text-input id="no_kk" name="no_kk" type="text" inputmode="numeric" maxlength="16"
                           class="mt-1 block w-full" :value="old('no_kk')"
                           aria-describedby="no_kk_hint" required />
-            <p id="no_kk_hint" class="mt-1 text-xs text-slate-500">
-                Jika KK sudah pernah terdaftar, akun Anda akan bergabung ke KK tersebut.
+            <p id="no_kk_hint" class="mt-1 text-xs leading-5 text-slate-500">
+                Jika Nomor KK sudah terdaftar, akun Anda akan bergabung ke KK tersebut.
             </p>
             <x-input-error :messages="$errors->get('no_kk')" class="mt-1" />
         </div>
 
-        <div>
-            <h3 class="text-sm font-semibold text-slate-800">Data KK</h3>
-            <p class="mt-0.5 text-xs text-slate-500">
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <h2 class="text-sm font-semibold text-slate-800">Data KK</h2>
+            <p class="mt-1 text-xs leading-5 text-slate-500">
                 Isi bagian ini hanya jika Nomor KK belum pernah terdaftar. Data KK yang sudah ada tidak akan diubah.
             </p>
         </div>
@@ -35,15 +36,15 @@
             <div>
                 <x-input-label for="address_block" value="Blok / Alamat" />
                 <x-text-input id="address_block" name="address_block" type="text"
-                              class="mt-1 block w-full" :value="old('address_block')" placeholder="Blok A No. 12" />
+                              class="mt-1 block w-full" :value="old('address_block')" placeholder="Contoh: Blok A No. 12" />
                 <x-input-error :messages="$errors->get('address_block')" class="mt-1" />
             </div>
         </div>
 
         <div>
-            <x-input-label for="occupancy_status" value="Status Huni" />
+            <x-input-label for="occupancy_status" value="Status Hunian" />
             <select id="occupancy_status" name="occupancy_status"
-                    class="mt-1 block w-full rounded-md border-slate-300 focus:border-emerald-500 focus:ring-emerald-500">
+                    class="mt-1 block min-h-[44px] w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-emerald-600 focus:ring-emerald-600">
                 @foreach ($occupancyOptions as $value => $label)
                     <option value="{{ $value }}" @selected(old('occupancy_status') === $value)>{{ $label }}</option>
                 @endforeach
@@ -66,7 +67,7 @@
                 <x-input-error :messages="$errors->get('email')" class="mt-1" />
             </div>
             <div>
-                <x-input-label for="phone_whatsapp" value="WhatsApp" />
+                <x-input-label for="phone_whatsapp" value="Nomor WhatsApp" />
                 <x-text-input id="phone_whatsapp" name="phone_whatsapp" type="text" class="mt-1 block w-full"
                               :value="old('phone_whatsapp')" placeholder="628xxxxxxxxxx" required />
                 <x-input-error :messages="$errors->get('phone_whatsapp')" class="mt-1" />
@@ -85,11 +86,11 @@
             </div>
         </div>
 
-        <x-primary-button class="w-full justify-center">Daftar &amp; Lanjut Verifikasi</x-primary-button>
+        <x-primary-button class="w-full">Daftar & Lanjut Verifikasi</x-primary-button>
     </form>
 
     <p class="mt-6 text-center text-sm text-slate-600">
         Sudah punya akun?
-        <a href="{{ route('login') }}" class="font-medium text-emerald-700 hover:underline">Masuk</a>
+        <a href="{{ route('login') }}" class="font-semibold text-emerald-800 hover:underline">Masuk</a>
     </p>
 </x-guest-layout>

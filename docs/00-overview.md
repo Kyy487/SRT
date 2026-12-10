@@ -60,6 +60,11 @@ digital (PDF + QR), pengaduan warga, iuran, lapor tamu, serta kalender kegiatan 
 - Default: maks 1600px, JPEG 0.82, target ~1,5 MB; PDF tidak diubah.
 - Jika kompresi gagal, file asli tetap dipakai; validasi server-side tetap berlaku.
 
+## Tambahan Fase 3 (CR-09A/B)
+- CR-09A (additive): kolom `*_hash`/`*_encrypted`/`*_last4` untuk `families.no_kk` dan `family_members.nik`, dual-write, command `srt:backfill-identity-hashes`; plaintext belum dihapus.
+- CR-09B: read-path login/register/verifikasi/search memakai hash (fallback plaintext transisi); tampilan/export sensitif menampilkan KK/NIK termask.
+- CR-09C (menyusul, setelah verifikasi data): drop plaintext bertahap.
+
 ## Di Luar Cakupan (Fase Lanjutan)
 - UMKM.
 - Enkripsi AES data sensitif, cache data offline, push FCM/APNs.

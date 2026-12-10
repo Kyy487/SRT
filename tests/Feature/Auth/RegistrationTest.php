@@ -110,4 +110,27 @@ class RegistrationTest extends TestCase
         $this->assertGuest();
         $this->assertDatabaseCount('families', 0);
     }
+
+    public function test_user_can_join_existing_kk_by_hash_when_plaintext_differs(): void
+    {
+        $family = Family::factory()->create(['no_kk' => '3273010199990001']);
+        Family::query()->whereKey($family->id)->update(['no_kk' => '0000000000000099']);
+
+        $response = $this->post('/register', $this->payload([
+            'head_of_family_name' => '',
+            'address_block' => '',
+            'occupancy_status' => '',
+            'name' => 'Ani Santoso',
+            'email' => 'ani@example.com',
+            'phone_whatsapp' => '6281234567891',
+        ]));
+
+        $response->assertRedirect(route('verifikasi.show'));
+        $this->assertAuthenticated();
+        $this->assertDatabaseCount('families', 1);
+        $this->assertDatabaseHas('users', [
+            'email' => 'ani@example.com',
+            'family_id' => $family->id,
+        ]);
+    }
 }

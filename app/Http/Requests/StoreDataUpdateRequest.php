@@ -5,6 +5,8 @@ namespace App\Http\Requests;
 use App\Enums\ChangeType;
 use App\Enums\Gender;
 use App\Enums\Relationship;
+use App\Models\FamilyMember;
+use App\Support\IdentityNumber;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,7 +27,26 @@ class StoreDataUpdateRequest extends FormRequest
             'description' => ['required', 'string', 'max:2000'],
             'supporting_doc' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
 
-            'member.nik' => [$isBirth ? 'required' : 'nullable', 'digits:16', 'unique:family_members,nik'],
+            'member.nik' => [
+                $isBirth ? 'required' : 'nullable',
+                'digits:16',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $nik = IdentityNumber::normalize(is_string($value) ? $value : null);
+                    $hash = IdentityNumber::hash($nik);
+                    if (! $hash) {
+                        return;
+                    }
+
+                    $exists = FamilyMember::query()
+                        ->where('nik_hash', $hash)
+                        ->orWhere('nik', $nik)
+                        ->exists();
+
+                    if ($exists) {
+                        $fail('NIK anggota sudah terdaftar.');
+                    }
+                },
+            ],
             'member.full_name' => [$isBirth ? 'required' : 'nullable', 'string', 'max:150'],
             'member.gender' => [$isBirth ? 'required' : 'nullable', Rule::enum(Gender::class)],
             'member.birth_date' => [$isBirth ? 'required' : 'nullable', 'date', 'before:today'],
