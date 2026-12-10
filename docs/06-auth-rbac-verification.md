@@ -1,8 +1,9 @@
 # 06 — Auth, RBAC & Verifikasi
 
 ## Registrasi
-Atomik: `families` + `users` (role=warga, verification_status=unverified, member_id=null).
-Tidak membuat `family_members`. Bila `no_kk` sudah ada -> tolak ("KK sudah memiliki akun").
+Atomik: `users` (role=warga, verification_status=unverified, member_id=null) + `families`
+bila `no_kk` belum ada. Bila `no_kk` sudah ada, user bergabung ke KK tersebut tanpa
+mengubah data KK. Tidak membuat `family_members`; anggota dibuat/ditautkan saat approve.
 Auto-login setelah register, redirect `/verifikasi`.
 
 ## Login (Opsi 1 — dua mode)
@@ -25,15 +26,21 @@ hanya untuk `verification_status = approved`. Rute `/verifikasi` + logout + publ
 
 ## Verifikasi (alur)
 ```
-submit -> data_update_requests(change_type=verifikasi, payload=identitas+foto, status=pending)
+submit -> DB::transaction:
+  lock users; tolak bila pending/approved atau NIK sama masih pending
+  data_update_requests(change_type=verifikasi, payload=identitas+foto, status=pending)
 approve -> DB::transaction:
-  1. eligibility (payload.birth_date & relationship)
-  2. NIK unik lintas KK (family_members)
-  3. buat family_members(nik, full_name=users.name, gender, birth_date, relationship)
-  4. users.member_id = member.id; verification_status=approved; verified_by/at
-  5. request.status=approved; verified_by
+  1. lock families (lockForUpdate); refresh request
+  2. eligibility (payload.birth_date & relationship)
+  3. NIK unik lintas KK (family_members)
+  4. bila NIK sudah ada di KK ini: tautkan (harus belum punya akun)
+  5. bila membuat kepala keluarga: pastikan belum ada kepala keluarga lain
+  6. buat family_members atau pakai member existing
+  7. users.member_id = member.id; verification_status=approved; verified_by/at
+  8. request.status=approved; verified_by
 reject -> verification_status=rejected; request rejected + admin_notes
 ```
+Satu KK boleh memiliki banyak akun, tetapi satu NIK/anggota hanya boleh punya satu akun.
 
 `payload`:
 ```json

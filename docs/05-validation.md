@@ -5,16 +5,17 @@ Semua pesan berbahasa Indonesia. File divalidasi mime + ukuran.
 ## Register (`RegisterRequest`)
 | Field | Aturan |
 |---|---|
-| no_kk | required, digits:16, unique:families,no_kk (pesan: "KK sudah memiliki akun") |
-| head_of_family_name | required, string, max:150 |
-| address_block | required, string, max:100 |
-| occupancy_status | required, in:tetap,kontrak,kos |
+| no_kk | required, digits:16 (tanpa unique; `no_kk` existing = bergabung ke KK) |
+| head_of_family_name | required_if KK baru, string, max:150 |
+| address_block | required_if KK baru, string, max:100 |
+| occupancy_status | required_if KK baru, in:tetap,kontrak,kos |
 | name | required, string, max:150 |
 | email | required, email, max:150, unique:users,email |
 | phone_whatsapp | required, regex:/^628[0-9]{8,13}$/, unique:users,phone_whatsapp |
 | password | required, confirmed, min:8 |
 
-Register membuat `families` + `users` (role=warga, verification_status=unverified, member_id=null). Auto-login.
+Register memakai `Family::firstOrCreate` berdasarkan `no_kk`; KK existing tidak diubah.
+User baru dibuat role=warga, verification_status=unverified, member_id=null. Auto-login.
 
 ## Login (`LoginRequest`)
 | Field | Aturan |
@@ -38,6 +39,12 @@ Register membuat `families` + `users` (role=warga, verification_status=unverifie
 
 Aturan bisnis: `EligibilityService::isEligible(birth_date, relationship)`; gagal -> 422
 "Belum memenuhi syarat verifikasi (harus >=17 tahun atau sudah menikah)."
+
+Submit: tolak bila user sudah `pending`/`approved` atau ada pengajuan `pending` lain
+dengan NIK yang sama.
+
+Approve: tolak bila NIK sudah menjadi anggota di KK lain, anggota tersebut sudah punya
+akun, atau sudah ada kepala keluarga lain di KK yang sama.
 
 Tolak verifikasi: `admin_notes` required, max:1000.
 

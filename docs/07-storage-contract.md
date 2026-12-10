@@ -7,7 +7,7 @@
 | Lampiran surat | local (privat) | `letters/{user_id}/{uuid}.{ext}` | via controller ber-otorisasi |
 | Bukti perubahan data | local (privat) | `change-requests/{family_id}/{uuid}.{ext}` | pengurus/pemilik |
 | PDF surat terbit | local (privat) | `letters/pdf/{year}/{slug}.pdf` | unduh ber-otorisasi |
-| Aset publik/PWA | public + `storage:link` | `public/` | publik |
+| Aset publik/PWA | public (statis) | `public/manifest.webmanifest`, `public/sw.js`, `public/offline.html`, `public/icons/*` | publik |
 
 Aturan:
 - Nama file UUID / pola tetap; mimes `jpg/jpeg/png/pdf`; maks 5 MB.

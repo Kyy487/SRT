@@ -21,11 +21,14 @@ Mode B resolve: `families.no_kk` -> `family_members.nik` -> `users.member_id`.
 ## Endpoint Publik & Auth
 | Method | Path | Body | Sukses | Error |
 |---|---|---|---|---|
-| POST | `/register` | no_kk, head_of_family_name, address_block, occupancy_status, name, email, phone_whatsapp, password, password_confirmation | 302 -> `/verifikasi` (unverified) | 422 (no_kk sudah ada) |
+| POST | `/register` | no_kk, head_of_family_name*, address_block*, occupancy_status*, name, email, phone_whatsapp, password, password_confirmation | 302 -> `/verifikasi` (unverified) | 422 (validasi) |
 | POST | `/login` | mode, email/no_kk, nik?, password, remember? | 302 -> `/verifikasi`/`/dashboard` | 422 |
 | POST | `/logout` | – | 302 -> `/login` | – |
 | GET | `/api/v1/verify/{token}` | – | 200 JSON | 404 |
 | GET | `/verify/{token}` | – | 200 HTML | – |
+
+`*` Data KK wajib hanya jika `no_kk` belum terdaftar. Jika sudah ada, akun bergabung
+ke KK tersebut dan data KK existing tidak diubah.
 
 `GET /api/v1/verify/{token}` 200:
 ```json
@@ -40,10 +43,10 @@ Mode B resolve: `families.no_kk` -> `family_members.nik` -> `users.member_id`.
 | Method | Path | Body | Sukses | Error |
 |---|---|---|---|---|
 | GET | `/verifikasi` | – | HTML status/form | – |
-| POST | `/verifikasi` | ktp_nik, ktp_gender, ktp_birth_date, ktp_relationship, kk_photo, ktp_photo | 302 -> pending | 422 (syarat/tidak valid) |
+| POST | `/verifikasi` | ktp_nik, ktp_gender, ktp_birth_date, ktp_relationship, kk_photo, ktp_photo | 302 -> pending | 422 (syarat/NIK pending) |
 | GET | `/admin/verifikasi` | – | HTML list prioritas (filter change_type=verifikasi) | – |
 | GET | `/admin/verifikasi/{request}` | – | HTML review | 404 |
-| POST | `/admin/verifikasi/{request}/approve` | – | 302 (member dibuat, akun approved) | 422 (NIK bentrok/state) |
+| POST | `/admin/verifikasi/{request}/approve` | – | 302 (member dibuat/ditautkan, akun approved) | 422 (NIK/akun/kepala keluarga/state) |
 | POST | `/admin/verifikasi/{request}/reject` | admin_notes | 302 | 422 |
 
 ## Warga (auth, verified)

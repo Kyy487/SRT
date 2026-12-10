@@ -35,6 +35,7 @@
                     <th class="px-4 py-3">Blok</th>
                     <th class="px-4 py-3">Status Huni</th>
                     <th class="px-4 py-3">Anggota</th>
+                    <th class="px-4 py-3">Akun</th>
                     <th class="px-4 py-3">Bansos</th>
                 </tr>
             </thead>
@@ -46,11 +47,15 @@
                         <td class="px-4 py-3">{{ $family->address_block }}</td>
                         <td class="px-4 py-3">{{ $family->occupancy_status->label() }}</td>
                         <td class="px-4 py-3">{{ $family->members_count }}</td>
+                        <td class="px-4 py-3">{{ $family->users_count }}</td>
                         <td class="px-4 py-3">{{ $family->is_bansos_recipient ? 'Ya' : 'Tidak' }}</td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="px-4 py-6 text-center text-slate-500">Tidak ada data.</td>
+                        <td colspan="7" class="px-4 py-6 text-center">
+                            <p class="font-medium text-slate-700">Tidak ada KK yang cocok.</p>
+                            <p class="mt-1 text-xs text-slate-500">Ubah atau hapus filter untuk melihat data lain.</p>
+                        </td>
                     </tr>
                 @endforelse
             </tbody>

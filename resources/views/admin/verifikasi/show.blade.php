@@ -23,6 +23,10 @@
                     <dd class="font-mono text-slate-800">{{ $request->requester->family->no_kk }}</dd>
                 </div>
                 <div>
+                    <dt class="text-slate-500">Akun di KK</dt>
+                    <dd class="text-slate-800">{{ $request->requester->family->users()->count() }} akun</dd>
+                </div>
+                <div>
                     <dt class="text-slate-500">Jenis Kelamin</dt>
                     <dd class="text-slate-800">{{ ucfirst($request->payload['gender'] ?? '-') }}</dd>
                 </div>

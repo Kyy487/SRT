@@ -72,7 +72,7 @@ SRT_DUES_* / SRT_BACKUP_KEEP / SRT_MYSQLDUMP_PATH
 
 ## Penyimpanan
 - Disk `local` (privat): lampiran surat, bukti perubahan data, foto verifikasi, PDF terbit, foto pengaduan, bukti bayar iuran, backup.
-- Disk `public` + `storage:link`: hanya aset statis/PWA.
+- Aset publik/PWA: `public/manifest.webmanifest`, `public/sw.js`, `public/offline.html`, `public/icons/` (tanpa data sensitif).
 
 ## Keputusan Arsitektur (ADR)
 | ADR | Keputusan |
@@ -86,9 +86,12 @@ SRT_DUES_* / SRT_BACKUP_KEEP / SRT_MYSQLDUMP_PATH
 | ADR-07 | Nomor surat via `letter_sequences` + `lockForUpdate` |
 | ADR-08 | QR = token opaque, validasi publik |
 | ADR-09 | Verifikasi akun gate wajib sebelum fitur |
-| ADR-10 | `users.member_id` UNIQUE ditautkan saat approve; 1 akun/KK via validasi |
+| ADR-10 | `users.member_id` UNIQUE ditautkan saat approve; 1 akun/KK (superseded oleh ADR-17) |
 | ADR-11 | Pengaduan warga + timeline status |
 | ADR-12 | Iuran manual, verifikasi bukti, pembayaran sebagian |
 | ADR-13 | Audit log + backup operasional minimal |
 | ADR-14 | Blade + Alpine.js, tanpa Livewire |
 | ADR-15 | Laporan tamu tanpa QR/scanner/peran keamanan; status sederhana + CSV |
+| ADR-16 | Dashboard analitik agregat read-only, tanpa tabel baru |
+| ADR-17 | Multi-akun per KK: 1 akun per NIK/anggota, `users.member_id` UNIQUE, lock `families` saat approve |
+| ADR-18 | PWA installable + offline fallback; cache hanya aset statis, tanpa cache data sensitif |

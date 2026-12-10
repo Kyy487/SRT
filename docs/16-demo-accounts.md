@@ -25,6 +25,14 @@ Catatan: akun `pending@srt.test` tidak memiliki `member_id`, sehingga tidak dapa
 1. **Email + Password** - berlaku untuk semua akun, termasuk yang belum terverifikasi.
 2. **No. KK + NIK + Password** - hanya untuk akun `approved` yang sudah tertaut ke anggota keluarga.
 
+## Mencoba Multi-Akun
+
+- Registrasi akun baru memakai No. KK salah satu KK demo (mis. `3273010101010010`)
+  dengan email/NIK berbeda; akun otomatis bergabung ke KK tersebut.
+- Setelah pengurus menyetujui verifikasi, akun baru dapat memakai login
+  No. KK + NIK masing-masing dan melihat data KK yang sama.
+- Data KK existing tidak berubah saat akun baru bergabung.
+
 ## Data Demo Lain
 
 - Tagihan iuran bulanan `sampah` dan `kas` untuk seluruh KK, plus satu tagihan `sampah` bulan sebelumnya per KK.

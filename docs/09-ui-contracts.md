@@ -31,7 +31,7 @@ status badge berteks (bukan warna saja); paginasi 15/halaman.
 | Halaman | Data | Aksi |
 |---|---|---|
 | Dashboard | hitungan KK/anggota/surat per status | – |
-| Kependudukan | tabel + filter hunian/kategori | filter, export CSV |
+| Kependudukan | tabel + filter hunian/kategori + jumlah akun | filter, export CSV |
 | Perubahan Data | list non-verifikasi | approve/reject |
 | Review Surat | detail + berkas | process/approve/reject |
 | CRUD Agenda | form | CRUD |
@@ -41,8 +41,14 @@ status badge berteks (bukan warna saja); paginasi 15/halaman.
 - `status-badge` (teks + warna), `card`, `empty-state`, `form-field`, `flash`.
 - Interaksi ringan memakai Alpine.js; tidak ada komponen Livewire.
 
-## PWA (Fase 3, belum diimplementasikan)
-- Manifest dan service worker belum tersedia; ditunda bersama offline cache.
+## PWA (Fase 3, CR-07)
+- Manifest: `public/manifest.webmanifest` (standalone, `start_url`/`scope` `/`, theme emerald).
+- Ikon: `public/icons/` (192, 512, maskable 512, apple touch).
+- Service worker: `public/sw.js`, scope root; precache offline page/manifest/ikon/favicon.
+- Cache: hanya aset statis same-origin (`/build/`, `/icons/`, manifest, favicon).
+- Navigasi: network-only; jika offline gagal, fallback ke `public/offline.html`.
+- Tidak ada cache HTML terautentikasi, data KK/surat/iuran/API, atau mutasi offline.
+- Metadata PWA dipasang di layout `srt`, `guest`, dan `app`.
 
 ## Halaman Fase 2
 - Warga: `/pengaduan` (daftar + status), `/pengaduan/create` (kategori, foto opsional,
@@ -78,3 +84,10 @@ status badge berteks (bukan warna saja); paginasi 15/halaman.
   pengaduan per status/kategori, serta tamu per status dan tren per hari/bulan.
 - Visualisasi memakai bar Tailwind sederhana; tidak menambah library grafik.
 - Navigasi pengurus menambahkan menu "Analitik" setelah Dashboard.
+
+## Halaman Fase 3 (CR-06)
+- Register: label “Daftar / Gabung KK”; hint bahwa `no_kk` existing otomatis bergabung.
+- Field data KK hanya wajib untuk KK baru; untuk KK existing data lama tidak diubah.
+- Login: helper text Mode B menjelaskan `no_kk` + NIK memilih akun anggota yang sesuai.
+- Admin Verifikasi: detail menampilkan jumlah akun pada KK terkait.
+- Kependudukan: kolom “Akun” menampilkan jumlah akun per KK; empty state tetap jelas.

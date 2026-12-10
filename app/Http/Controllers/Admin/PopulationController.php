@@ -14,7 +14,7 @@ class PopulationController extends Controller
 {
     public function index(Request $request): View
     {
-        $families = $this->filtered($request)->withCount('members')->paginate(15)->withQueryString();
+        $families = $this->filtered($request)->withCount(['members', 'users'])->paginate(15)->withQueryString();
 
         return view('admin.kependudukan.index', [
             'families' => $families,

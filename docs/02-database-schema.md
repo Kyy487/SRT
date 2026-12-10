@@ -177,8 +177,8 @@ CREATE TABLE announcements (
 ## Catatan
 - NIK/No.KK plaintext (enkripsi = Fase 3).
 - Kategori usia dihitung dari `birth_date`, bukan kolom.
-- `users.family_id` TIDAK unik, tetapi 1 akun/KK ditegakkan di FormRequest/Service.
-- Multi-akun per KK ditunda ke Fase 3 dan belum diimplementasikan.
+- `users.family_id` TIDAK unik; satu KK dapat memiliki banyak akun.
+- `users.member_id` UNIQUE; satu anggota `family_members` hanya dapat memiliki satu akun.
 - `member_id` NULL selama belum `approved`; UNIQUE mengizinkan banyak NULL.
 
 ## DDL Tambahan CR-02 (Fase 2)
@@ -217,3 +217,12 @@ CREATE TABLE announcements (
 - Dashboard analitik tidak menambah tabel/kolom. Semua metrik diagregasi langsung dari
   `families`, `family_members`, `letter_requests`, `dues_bills`, `complaints`, dan
   `guest_reports`.
+
+## Catatan CR-06 (Fase 3)
+- Multi-akun per KK tidak menambah tabel/kolom baru.
+- `users.family_id` non-unik; registrasi dengan `no_kk` existing memakai baris `families`
+  yang sudah ada.
+- `users.member_id` UNIQUE dan `family_members.nik` UNIQUE menjadi pengaman akhir
+  terhadap akun ganda per anggota/NIK.
+- Approve verifikasi mengunci baris `families` (`lockForUpdate`) sebelum cek NIK,
+  penautan anggota, dan pengecekan kepala keluarga ganda.

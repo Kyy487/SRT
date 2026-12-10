@@ -19,6 +19,7 @@ SRT Digital menggantikan administrasi RT berbasis kertas. Warga dapat melihat da
 ### English
 - Authentication with two roles: `warga` (resident) and `pengurus` (administrator).
 - Account verification with NIK and KK/KTP upload, reviewed by administrators.
+- Multiple accounts per family card (KK), with one account per member/NIK.
 - Digital family card (KK) and household member data.
 - Data update requests (birth, death, member changes) applied transactionally on approval.
 - Letter requests with sequential numbers, generated PDF, QR code, and public verification.
@@ -27,11 +28,13 @@ SRT Digital menggantikan administrasi RT berbasis kertas. Warga dapat melihat da
 - Dues for waste (`sampah`) and RT cash (`kas`), weekly or monthly, with partial payments and proof verification.
 - Guest reports with visit schedule, guest details, cancellation reason, admin status updates, and CSV export.
 - Administrator analytics dashboard with month/quarter/year summaries.
+- Installable PWA with offline fallback (no sensitive data cached).
 - Activity audit log, security headers, rate limiting, HTTPS enforcement in production, and scheduled backups.
 
 ### Bahasa Indonesia
 - Autentikasi dengan dua peran: `warga` dan `pengurus`.
 - Verifikasi akun dengan NIK serta unggahan KK/KTP yang ditinjau pengurus.
+- Multi-akun per Kartu Keluarga (KK), dengan satu akun per anggota/NIK.
 - Kartu Keluarga (KK) digital dan data anggota keluarga.
 - Pengajuan perubahan data (kelahiran, kematian, perubahan anggota) yang diterapkan secara transaksional saat disetujui.
 - Pengajuan surat dengan nomor berurut, PDF, QR code, dan validasi publik.
@@ -40,6 +43,7 @@ SRT Digital menggantikan administrasi RT berbasis kertas. Warga dapat melihat da
 - Iuran sampah dan kas RT, mingguan atau bulanan, dengan pembayaran sebagian dan verifikasi bukti.
 - Lapor tamu dengan jadwal kunjungan, data tamu, alasan pembatalan, perubahan status oleh pengurus, dan ekspor CSV.
 - Dashboard analitik pengurus dengan ringkasan bulan/3 bulan/tahun.
+- PWA yang dapat dipasang dengan fallback offline (tanpa cache data sensitif).
 - Audit log aktivitas, security headers, rate limit, paksa HTTPS di produksi, dan backup terjadwal.
 
 ## Tech Stack / Teknologi

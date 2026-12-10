@@ -35,8 +35,11 @@ pending    --approve-->  approved
 pending    --reject-->   rejected
 rejected   --resubmit--> pending
 ```
-- Submit: buat `data_update_requests(change_type=verifikasi, payload, status=pending)`; `users.verification_status=pending`.
-- Approve (satu transaksi): eligibility + NIK unik -> buat `family_members` -> set `users.member_id`, `approved`, `verified_by/at` -> request `approved`.
+- Submit (satu transaksi): lock `users`; tolak bila status `pending`/`approved` atau ada
+  pengajuan `pending` dengan NIK sama -> buat `data_update_requests`, set status `pending`.
+- Approve (satu transaksi): lock `families` -> refresh request -> eligibility + NIK unik
+  -> tolak bila anggota sudah punya akun atau kepala keluarga ganda -> buat/link
+  `family_members` -> set `users.member_id`, `approved`, `verified_by/at` -> request `approved`.
 - Reject: `verification_status=rejected`; request `rejected` + `admin_notes`. Resubmit = baris baru.
 
 ### Surat pengantar
@@ -129,3 +132,13 @@ Counter per `year` di `letter_sequences`, dibungkus transaksi + `lockForUpdate`,
 - Tamu: total laporan, total orang, jumlah per status, dan tren per hari (bulan) atau
   per bulan (3 bulan/tahun), difilter `visit_at` dalam rentang.
 - Tidak ada tabel baru; agregasi dilakukan dari data yang sudah ada.
+
+## Fase 3 - Multi-Akun per KK (CR-06)
+- Registrasi dengan `no_kk` existing memakai `families` yang ada; data KK tidak diubah.
+- Registrasi `no_kk` baru tetap membuat `families` + user `unverified`.
+- `family_members` dibuat saat approve verifikasi, atau ditautkan bila NIK sudah tercatat
+  pada KK yang sama dan belum memiliki akun.
+- Invariant: satu NIK/anggota maksimal satu akun; satu KK boleh banyak akun.
+- Semua akun satu KK berbagi data family-scoped; aktor tetap dicatat di audit log.
+- Tanpa tabel/kolom baru; `users.member_id` UNIQUE + `family_members.nik` UNIQUE
+  menjadi pertahanan terakhir.

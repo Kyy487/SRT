@@ -81,6 +81,37 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('dashboard', absolute: false));
     }
 
+    public function test_kk_and_nik_login_resolves_the_correct_account_in_a_multi_account_family(): void
+    {
+        $family = Family::factory()->create(['no_kk' => '3273010101010001']);
+        $father = FamilyMember::factory()->create([
+            'family_id' => $family->id,
+            'nik' => '3273010101010002',
+        ]);
+        $child = FamilyMember::factory()->create([
+            'family_id' => $family->id,
+            'nik' => '3273010101010003',
+        ]);
+        User::factory()->create([
+            'family_id' => $family->id,
+            'member_id' => $father->id,
+        ]);
+        $childUser = User::factory()->create([
+            'family_id' => $family->id,
+            'member_id' => $child->id,
+        ]);
+
+        $response = $this->post('/login', [
+            'mode' => 'kk',
+            'no_kk' => '3273010101010001',
+            'nik' => '3273010101010003',
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticatedAs($childUser);
+        $response->assertRedirect(route('dashboard', absolute: false));
+    }
+
     public function test_users_can_not_authenticate_with_invalid_password(): void
     {
         $user = User::factory()->create();

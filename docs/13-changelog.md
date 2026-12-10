@@ -1,17 +1,17 @@
-# 13 — Changelog
+# 13 â€” Changelog
 
-## 2026-12-09 — v1.0 Rancangan dikunci
+## 2026-12-09 â€” v1.0 Rancangan dikunci
 - Tambah verifikasi identitas akun (NIK + foto KK/KTP, gate `verified`).
 - Hapus peran jabatan `bendahara`.
 - Arsitektur final: Laravel Blade + MySQL, auth sesi.
 - Kontrak HTTP/API + Kontrak AI.
 
-## 2026-12-09 — v1.1 Amandemen verifikasi
+## 2026-12-09 â€” v1.1 Amandemen verifikasi
 - Verifikasi boleh oleh anggota KK mana pun yang dewasa (>=17 th / menikah).
 - Approve membuat `family_members` dari data verifikasi (bukan menimpa kepala_keluarga).
 - Register tidak lagi mengumpulkan identitas diri (pindah ke verifikasi).
 
-## 2026-12-09 — v1.2 Payload pending + member_id + login
+## 2026-12-09 â€” v1.2 Payload pending + member_id + login
 - Pending verifikasi disimpan di `data_update_requests.payload_json` (`change_type=verifikasi`).
 - `users.member_id` (UNIQUE, NULLABLE) ditautkan saat approve dalam 1 DB transaction.
 - `families(1)-N users` dipertahankan; 1 akun/KK ditegakkan di FormRequest/Service.
@@ -20,12 +20,12 @@
 - Derivatif G dikonfirmasi: `ChangeType=verifikasi`, path foto di `payload_json`,
   apply transaksional saat approve (pindah -> `is_alive=false`), tolak register bila `no_kk` ada.
 
-## 2026-12-09 — Implementasi Fase 1
+## 2026-12-09 â€” Implementasi Fase 1
 - Scaffold Laravel 12 + Breeze + paket (dompdf, qrcode).
 - Migrasi 8 tabel, enum, model, service, policy, controller, view.
 - Seeder demo, test, pint.
 
-## 2026-12-09 — Implementasi Fase 1 (selesai)
+## 2026-12-09 â€” Implementasi Fase 1 (selesai)
 - Auth: login dua mode (email/KK+NIK), redirect berbasis status verifikasi & peran,
   register KK + anti-duplikat `no_kk`, alur `/verifikasi` (submit + approve/reject).
 - FormRequest: verifikasi, perubahan data (bayi vs anggota), surat, agenda, pengumuman.
@@ -78,7 +78,7 @@
   `selesai|dibatalkan`, dan mengekspor CSV.
 - Tambah `GuestReportService` (transaksi + `lockForUpdate`), `GuestReportExportService`,
   `GuestReportPolicy`, FormRequest, controller warga/admin, route, navigasi, dan view.
-- Dashboard warga/pengurus menampilkan kartu “Tamu Hari Ini”; badge status diperluas.
+- Dashboard warga/pengurus menampilkan kartu â€œTamu Hari Iniâ€; badge status diperluas.
 - Data demo: laporan tamu hari ini, besok, dan dibatalkan; dokumentasi `00-06`, `09`, `11`,
   `13`, `14`, `15`, `16`, README, dan ADR-15 diperbarui.
 - Tes: +11 feature test (`GuestReportFlowTest`); `php artisan test` 66 lulus
@@ -95,3 +95,31 @@
   dan ADR-16 diperbarui.
 - Tes: +4 feature test; `php artisan test` 70 lulus (244 assertions), `pint` bersih,
   `view:cache` OK, `npm run build` OK.
+
+## 2026-12-10 - CR-06 Multi-Akun per KK (Fase 3)
+- Registrasi dengan `no_kk` existing bergabung ke KK lama tanpa membuat/mengubah
+  `families`; data KK wajib hanya untuk KK baru.
+- Approve verifikasi dapat membuat anggota baru atau menautkan `family_members` existing
+  yang belum punya akun; `users.member_id` tetap UNIQUE.
+- Lock `users` saat submit dan lock `families` saat approve; tolak NIK pending, NIK
+  lintas KK, anggota yang sudah punya akun, dan kepala keluarga ganda.
+- Tampilkan jumlah akun per KK di kependudukan dan detail verifikasi; perbarui copy
+  register/login menjadi â€œDaftar / Gabung KKâ€.
+- Tanpa tabel/kolom baru. Dokumen `00-06`, `09`, `11`, `13`, `14`, `16`, README,
+  dan ADR-17 diperbarui.
+- Tes: +8 feature test; `php artisan test` 78 lulus (272 assertions), `pint` bersih,
+  `view:cache` OK, `npm run build` OK.
+
+## 2026-12-10 - CR-07 PWA Installable + Offline Fallback
+- Tambah `public/manifest.webmanifest`, ikon PWA (`public/icons/`), service worker
+  `public/sw.js`, dan halaman fallback `public/offline.html`.
+- Service worker hanya cache aset statis same-origin (`/build/`, ikon, manifest, favicon);
+  request navigasi gagal jaringan fallback ke offline page; request non-GET/HTML/API
+  terautentikasi tidak di-cache.
+- Registrasi SW dari `resources/js/app.js` hanya pada secure context dan non-Vite-dev.
+- `public/.htaccess` menambah MIME manifest dan header no-cache untuk `sw.js`.
+- Metadata PWA dipasang pada layout `srt`, `guest`, dan `app`.
+- Tanpa dependency baru, tanpa migrasi/tabel/route API baru.
+- Dokumen `00`, `01`, `07`, `09`, `10`, `11`, `13`, `14-adr`, README, dan ADR-18 diperbarui.
+- Tes: +4 feature test; `php artisan test` 82 lulus (317 assertions), `pint` bersih,
+  `view:cache`/`view:clear` OK, `npm run build` OK.

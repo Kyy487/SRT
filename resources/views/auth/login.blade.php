@@ -61,6 +61,6 @@
 
     <p class="mt-6 text-center text-sm text-slate-600">
         Belum punya akun?
-        <a href="{{ route('register') }}" class="font-medium text-emerald-700 hover:underline">Daftar KK</a>
+        <a href="{{ route('register') }}" class="font-medium text-emerald-700 hover:underline">Daftar / Gabung KK</a>
     </p>
 </x-guest-layout>

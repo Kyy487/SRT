@@ -39,14 +39,28 @@ digital (PDF + QR), pengaduan warga, iuran, lapor tamu, serta kalender kegiatan 
   library grafik tambahan.
 - Data agregat hanya untuk pengurus; warga tidak memiliki akses ke `/admin/analitik`.
 
+## Tambahan Fase 3 (CR-06)
+- Multi-akun per KK: registrasi dengan `no_kk` existing otomatis bergabung ke KK lama
+  tanpa membuat atau mengubah baris `families`.
+- Setiap akun tetap terhubung ke satu `family_members` berbeda saat verifikasi;
+  `users.member_id` UNIQUE menjadi pengaman akhir.
+- Verifikasi menolak NIK ganda, anggota yang sudah punya akun, dan kepala keluarga ganda.
+- Semua akun dalam satu KK berbagi akses fitur family-scoped; audit tetap mencatat aktor.
+
+## Tambahan Fase 3 (CR-07)
+- PWA installable: manifest, ikon, dan service worker root scope.
+- Offline fallback: navigasi gagal jaringan menampilkan `offline.html`; tidak ada cache
+  HTML terautentikasi, data sensitif, atau payload API pribadi.
+- Cache service worker dibatasi ke aset statis publik (`/build/`, ikon, manifest, favicon).
+- Tanpa offline mutation, background sync, atau push notification.
+
 ## Di Luar Cakupan (Fase Lanjutan)
 - UMKM.
-- Multi-akun per KK (belum diimplementasikan; saat ini 1 akun per KK).
-- Enkripsi AES data sensitif, offline cache, push FCM/APNs.
+- Enkripsi AES data sensitif, cache data offline, push FCM/APNs.
 - REST API/JWT terpisah.
 
 ## Prinsip
 - 2 peran; `jabatan`: `ketua_rt` | `sekretaris` (tanpa bendahara).
 - Alur utama <= 3 langkah; target sentuh >= 48dp; kontras WCAG AA.
 - Berkas sensitif di disk privat.
-- 1 akun per KK (multi-akun ditunda ke fase lanjutan tanpa perubahan keputusan skema Fase 1).
+- 1 akun per anggota/NIK; satu KK dapat memiliki banyak akun.

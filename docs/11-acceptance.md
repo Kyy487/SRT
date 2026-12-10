@@ -1,11 +1,12 @@
 # 11 — Kriteria Penerimaan (Fase 1, 2 & 3)
 
-1. Warga register (KK) -> auto-login -> dialihkan `/verifikasi`; fitur lain terkunci.
-2. Register ditolak bila `no_kk` sudah terdaftar.
+1. Warga register KK baru -> auto-login -> dialihkan `/verifikasi`; fitur lain terkunci.
+2. Register dengan `no_kk` existing bergabung ke KK lama tanpa membuat `families` baru
+   atau mengubah data KK.
 3. Verifikasi: akun dewasa (umur >=17) OR `relationship in {kepala_keluarga, istri}` dapat submit -> `pending`.
 4. Akun umur <17 dan `relationship=anak` -> `422` (tidak memenuhi syarat).
-5. Pengurus approve verifikasi -> `family_members` dibuat, `users.member_id` terisi, akun `approved`.
-6. Approve verifikasi dengan NIK bentrok KK lain -> `422`.
+5. Pengurus approve verifikasi -> `family_members` dibuat/ditautkan, `users.member_id` terisi, akun `approved`.
+6. Approve verifikasi dengan NIK bentrok KK lain atau anggota yang sudah punya akun -> `422`.
 7. Pengurus reject -> `rejected` + alasan; warga resubmit -> `pending`.
 8. Login Mode A (email) berfungsi untuk semua status; Mode B (No.KK+NIK) berfungsi setelah `approved`.
 9. Warga lihat KK digital + anggota + kategori usia.
@@ -50,3 +51,20 @@
 35. Ringkasan menampilkan KK, anggota hidup, bansos, hunian, usia, surat, iuran,
     pengaduan, dan tamu sesuai rentang periode.
 36. Tidak ada tabel baru; agregasi hanya baca dan tidak mengubah data transaksi.
+
+## Kriteria Tambahan Fase 3 (CR-06)
+37. Satu KK dapat memiliki dua akun atau lebih; setiap akun terhubung ke anggota berbeda.
+38. Registrasi KK existing tanpa mengisi data KK tetap berhasil; data KK lama tidak berubah.
+39. Registrasi KK baru tanpa data KK -> 422; data KK wajib untuk KK baru.
+40. Submit verifikasi dengan NIK yang masih `pending` di akun lain -> 422.
+41. Approve menautkan `family_members` existing tanpa akun dan tidak membuat anggota duplikat.
+42. Approve anggota yang sudah punya akun atau kepala keluarga kedua -> 422.
+43. Login Mode B dengan `no_kk` + NIK memilih akun anggota yang sesuai dalam KK multi-akun.
+
+## Kriteria Tambahan Fase 3 (CR-07)
+44. `manifest.webmanifest` valid dengan `name`, `short_name`, `start_url`, `scope`, `display=standalone`, dan ikon 192/512.
+45. Layout `srt`, `guest`, dan `app` memuat link manifest, theme color, dan ikon Apple touch.
+46. Service worker terdaftar pada scope `/` di konteks aman dan tidak aktif pada Vite dev hot.
+47. Navigasi saat offline menampilkan `offline.html`; request HTML terautentikasi/API tidak di-cache.
+48. Service worker hanya men-cache aset statis same-origin (`/build/`, ikon, manifest, favicon).
+49. `public/sw.js` disajikan dengan header no-cache; tidak ada dependency baru.

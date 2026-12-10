@@ -27,12 +27,14 @@ class RegisteredUserController extends Controller
     public function store(RegisterRequest $request): RedirectResponse
     {
         $user = DB::transaction(function () use ($request) {
-            $family = Family::create([
-                'no_kk' => $request->string('no_kk'),
-                'head_of_family_name' => $request->string('head_of_family_name'),
-                'address_block' => $request->string('address_block'),
-                'occupancy_status' => $request->enum('occupancy_status', OccupancyStatus::class),
-            ]);
+            $family = Family::firstOrCreate(
+                ['no_kk' => $request->string('no_kk')->toString()],
+                [
+                    'head_of_family_name' => $request->string('head_of_family_name')->toString(),
+                    'address_block' => $request->string('address_block')->toString(),
+                    'occupancy_status' => $request->enum('occupancy_status', OccupancyStatus::class),
+                ],
+            );
 
             return User::create([
                 'family_id' => $family->id,

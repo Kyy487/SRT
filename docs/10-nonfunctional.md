@@ -16,6 +16,13 @@
 - Tidak memakai queue/redis di MVP.
 - Client-side image compression belum diimplementasikan (ditunda).
 
+## PWA (CR-07)
+- Service worker aktif hanya pada konteks aman (HTTPS/localhost).
+- `public/sw.js` disajikan dengan `Cache-Control: no-cache, no-store, must-revalidate`.
+- Cache PWA hanya untuk aset statis same-origin (`/build/`, ikon, manifest, favicon).
+- Navigasi offline memakai fallback `offline.html`; request HTML terautentikasi/API tidak di-cache.
+- Tidak ada background sync/push/offline mutation untuk data pribadi.
+
 ## Hardening Operasional (CR-02)
 - Security headers global pada respons web; HSTS saat HTTPS; URL dipaksa HTTPS di produksi.
 - Rate limit `throttle:20,1` pada POST pengaduan dan pembayaran iuran.

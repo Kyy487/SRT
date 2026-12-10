@@ -40,7 +40,7 @@ class VerificationController extends Controller
         $this->verification->approve($verification, $request->user());
 
         return redirect()->route('admin.verifikasi.index')
-            ->with('status', 'Verifikasi disetujui. Anggota keluarga dibuat.');
+            ->with('status', 'Verifikasi disetujui. Akun terhubung ke anggota keluarga.');
     }
 
     public function reject(Request $request, DataUpdateRequest $verification): RedirectResponse
