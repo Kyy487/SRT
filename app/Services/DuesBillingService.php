@@ -41,29 +41,31 @@ class DuesBillingService
 
         DB::transaction(function () use ($type, $frequency, $start, $end, $amount, $due, $actor, &$result) {
             $familyIds = Family::query()->orderBy('id')->pluck('id');
+            $startDate = $start->toDateString();
+            $endDate = $end->toDateString();
+
+            $existing = DuesBill::query()
+                ->whereIn('family_id', $familyIds)
+                ->where('type', $type)
+                ->where('frequency', $frequency)
+                ->whereDate('period_start', '<=', $endDate)
+                ->whereDate('period_end', '>=', $startDate)
+                ->get(['family_id', 'period_start', 'period_end']);
+
+            $exactStarts = $existing
+                ->filter(fn (DuesBill $bill) => $bill->period_start->toDateString() === $startDate)
+                ->pluck('family_id')
+                ->flip();
+            $overlapping = $existing->pluck('family_id')->flip();
 
             foreach ($familyIds as $familyId) {
-                $exists = DuesBill::query()
-                    ->where('family_id', $familyId)
-                    ->where('type', $type)
-                    ->where('frequency', $frequency)
-                    ->whereDate('period_start', $start->toDateString())
-                    ->exists();
-
-                if ($exists) {
+                if (isset($exactStarts[$familyId])) {
                     $result['skipped']++;
 
                     continue;
                 }
 
-                $overlap = DuesBill::query()
-                    ->where('family_id', $familyId)
-                    ->where('type', $type)
-                    ->whereDate('period_start', '<=', $end->toDateString())
-                    ->whereDate('period_end', '>=', $start->toDateString())
-                    ->exists();
-
-                if ($overlap) {
+                if (isset($overlapping[$familyId])) {
                     $result['conflicts']++;
 
                     continue;
@@ -73,8 +75,8 @@ class DuesBillingService
                     'family_id' => $familyId,
                     'type' => $type,
                     'frequency' => $frequency,
-                    'period_start' => $start->toDateString(),
-                    'period_end' => $end->toDateString(),
+                    'period_start' => $startDate,
+                    'period_end' => $endDate,
                     'amount' => $amount,
                     'paid_amount' => 0,
                     'due_date' => $due->toDateString(),
@@ -87,8 +89,8 @@ class DuesBillingService
             $this->logger->log($actor, 'dues.generate', null, 'Generate tagihan iuran.', [
                 'type' => $type->value,
                 'frequency' => $frequency->value,
-                'period_start' => $start->toDateString(),
-                'period_end' => $end->toDateString(),
+                'period_start' => $startDate,
+                'period_end' => $endDate,
                 'amount' => $amount,
                 'created' => $result['created'],
                 'skipped' => $result['skipped'],

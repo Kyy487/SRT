@@ -43,14 +43,19 @@ class DuesExportService
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
-    public function arrearsByFamily(): Collection
+    public function arrearsByFamily(?int $limit = 100): Collection
     {
-        return Family::query()
+        $query = Family::query()
             ->join('dues_bills', 'dues_bills.family_id', '=', 'families.id')
             ->where('dues_bills.status', '!=', DuesBillStatus::Lunas->value)
             ->selectRaw('families.id, families.no_kk, families.head_of_family_name, families.address_block, SUM(dues_bills.amount - dues_bills.paid_amount) as outstanding, COUNT(dues_bills.id) as open_bills')
             ->groupBy('families.id', 'families.no_kk', 'families.head_of_family_name', 'families.address_block')
-            ->orderByDesc('outstanding')
-            ->get();
+            ->orderByDesc('outstanding');
+
+        if ($limit !== null) {
+            $query->limit($limit);
+        }
+
+        return $query->get();
     }
 }

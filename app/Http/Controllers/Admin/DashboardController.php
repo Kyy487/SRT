@@ -43,7 +43,7 @@ class DashboardController extends Controller
             'pendingLetters' => LetterRequest::where('status', LetterStatus::MenungguVerifikasi)->count(),
             'pendingComplaints' => Complaint::where('status', ComplaintStatus::Baru)->count(),
             'pendingDuesPayments' => DuesPayment::where('status', DuesPaymentStatus::Pending)->count(),
-            'todayGuests' => GuestReport::whereDate('visit_at', today())
+            'todayGuests' => GuestReport::whereBetween('visit_at', [today()->startOfDay(), today()->endOfDay()])
                 ->where('status', GuestReportStatus::Dilaporkan)->count(),
             'unpaidTotal' => $unpaidTotal,
         ]);

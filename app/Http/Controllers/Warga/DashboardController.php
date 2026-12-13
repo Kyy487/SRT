@@ -29,8 +29,10 @@ class DashboardController extends Controller
             ->whereNotIn('status', [ComplaintStatus::Selesai, ComplaintStatus::Ditolak])
             ->count();
 
+        $today = today();
+
         $todayGuests = GuestReport::where('family_id', $user->family_id)
-            ->whereDate('visit_at', today())
+            ->whereBetween('visit_at', [$today->copy()->startOfDay(), $today->copy()->endOfDay()])
             ->where('status', GuestReportStatus::Dilaporkan)
             ->count();
 

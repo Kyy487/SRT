@@ -10,14 +10,9 @@ use App\Enums\GuestReportStatus;
 use App\Enums\LetterStatus;
 use App\Enums\LetterType;
 use App\Enums\OccupancyStatus;
-use App\Models\Complaint;
-use App\Models\DuesBill;
-use App\Models\Family;
-use App\Models\FamilyMember;
-use App\Models\GuestReport;
-use App\Models\LetterRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class AnalyticsService
 {
@@ -41,29 +36,60 @@ class AnalyticsService
     public function summary(string $period): array
     {
         [$start, $end, $label] = $this->range($period);
+        $startDateTime = $start->copy()->startOfDay();
+        $endDateTime = $end->copy()->endOfDay();
+        $startDate = $start->toDateString();
+        $endDate = $end->toDateString();
 
-        $families = Family::get(['occupancy_status', 'is_bansos_recipient']);
-        $members = FamilyMember::where('is_alive', true)->get(['birth_date']);
+        $occupancyCounts = DB::table('families')
+            ->selectRaw('occupancy_status, COUNT(*) as total')
+            ->groupBy('occupancy_status')
+            ->pluck('total', 'occupancy_status');
 
-        $letters = LetterRequest::whereBetween('created_at', [$start, $end])
-            ->get(['letter_type', 'status']);
+        $bansosCount = (int) DB::table('families')->where('is_bansos_recipient', true)->count();
+        $familiesCount = (int) $occupancyCounts->sum();
 
-        $bills = DuesBill::whereBetween('period_start', [
-            $start->toDateString(),
-            $end->toDateString(),
-        ])->get(['type', 'status', 'amount', 'paid_amount']);
+        $ageCounts = $this->ageCounts($startDateTime);
+        $membersCount = (int) collect($ageCounts)->sum('count');
 
-        $complaints = Complaint::whereBetween('created_at', [$start, $end])
-            ->get(['category', 'status']);
+        $letterRows = DB::table('letter_requests')
+            ->whereBetween('created_at', [$startDateTime, $endDateTime])
+            ->selectRaw('letter_type, status, COUNT(*) as total')
+            ->groupBy('letter_type', 'status')
+            ->get();
+        $letterStatusCounts = $letterRows->groupBy('status')->map(fn (Collection $rows) => (int) $rows->sum('total'));
+        $letterTypeCounts = $letterRows->groupBy('letter_type')->map(fn (Collection $rows) => (int) $rows->sum('total'));
 
-        $guests = GuestReport::whereBetween('visit_at', [$start, $end])
-            ->get(['visit_at', 'guest_count', 'status']);
-
-        $billed = (int) $bills->sum('amount');
-        $paid = (int) $bills->sum('paid_amount');
+        $billRows = DB::table('dues_bills')
+            ->whereBetween('period_start', [$startDate, $endDate])
+            ->selectRaw('type, status, SUM(amount) as billed, SUM(paid_amount) as paid, COUNT(*) as total')
+            ->groupBy('type', 'status')
+            ->get();
+        $billed = (int) $billRows->sum('billed');
+        $paid = (int) $billRows->sum('paid');
         $outstanding = max(0, $billed - $paid);
 
-        $guestTrend = $this->guestTrend($guests, $period);
+        $complaintRows = DB::table('complaints')
+            ->whereBetween('created_at', [$startDateTime, $endDateTime])
+            ->selectRaw('category, status, COUNT(*) as total')
+            ->groupBy('category', 'status')
+            ->get();
+        $complaintStatusCounts = $complaintRows->groupBy('status')->map(fn (Collection $rows) => (int) $rows->sum('total'));
+        $complaintCategoryCounts = $complaintRows->groupBy('category')->map(fn (Collection $rows) => (int) $rows->sum('total'));
+
+        $guestStatusCounts = DB::table('guest_reports')
+            ->whereBetween('visit_at', [$startDateTime, $endDateTime])
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+        $guestTotals = DB::table('guest_reports')
+            ->whereBetween('visit_at', [$startDateTime, $endDateTime])
+            ->selectRaw('COUNT(*) as reports, COALESCE(SUM(guest_count), 0) as guests')
+            ->first();
+        $guestRows = DB::table('guest_reports')
+            ->whereBetween('visit_at', [$startDateTime, $endDateTime])
+            ->get(['visit_at', 'guest_count']);
+        $guestTrend = $this->guestTrend($guestRows, $period);
 
         return [
             'period' => $period,
@@ -71,34 +97,34 @@ class AnalyticsService
             'start' => $start,
             'end' => $end,
             'population' => [
-                'families' => $families->count(),
-                'members' => $members->count(),
-                'bansos' => $families->where('is_bansos_recipient', true)->count(),
-                'occupancy' => $this->collectionCounts(OccupancyStatus::cases(), $families, 'occupancy_status'),
-                'age' => $this->ageCounts($members),
+                'families' => $familiesCount,
+                'members' => $membersCount,
+                'bansos' => $bansosCount,
+                'occupancy' => $this->enumCountRows(OccupancyStatus::cases(), $occupancyCounts),
+                'age' => $ageCounts,
             ],
             'letters' => [
-                'total' => $letters->count(),
-                'by_status' => $this->enumCounts(LetterStatus::cases(), $letters, 'status'),
-                'by_type' => $this->enumCounts(LetterType::cases(), $letters, 'letter_type'),
+                'total' => (int) $letterRows->sum('total'),
+                'by_status' => $this->enumCountRows(LetterStatus::cases(), $letterStatusCounts),
+                'by_type' => $this->enumCountRows(LetterType::cases(), $letterTypeCounts),
             ],
             'dues' => [
                 'billed' => $billed,
                 'paid' => $paid,
                 'outstanding' => $outstanding,
                 'collection_rate' => $billed > 0 ? round(($paid / $billed) * 100, 1) : 0.0,
-                'by_status' => $this->enumCounts(DuesBillStatus::cases(), $bills, 'status'),
-                'by_type' => $this->duesByType($bills),
+                'by_status' => $this->duesStatusRows($billRows),
+                'by_type' => $this->duesByType($billRows),
             ],
             'complaints' => [
-                'total' => $complaints->count(),
-                'by_status' => $this->enumCounts(ComplaintStatus::cases(), $complaints, 'status'),
-                'by_category' => $this->enumCounts(ComplaintCategory::cases(), $complaints, 'category'),
+                'total' => (int) $complaintRows->sum('total'),
+                'by_status' => $this->enumCountRows(ComplaintStatus::cases(), $complaintStatusCounts),
+                'by_category' => $this->enumCountRows(ComplaintCategory::cases(), $complaintCategoryCounts),
             ],
             'guests' => [
-                'total' => $guests->count(),
-                'guests' => (int) $guests->sum('guest_count'),
-                'by_status' => $this->enumCounts(GuestReportStatus::cases(), $guests, 'status'),
+                'total' => (int) ($guestTotals->reports ?? 0),
+                'guests' => (int) ($guestTotals->guests ?? 0),
+                'by_status' => $this->enumCountRows(GuestReportStatus::cases(), $guestStatusCounts),
                 'trend' => $guestTrend,
                 'trend_max' => max(1, (int) $guestTrend->max('reports')),
                 'trend_unit' => $period === 'month' ? 'hari' : 'bulan',
@@ -134,17 +160,11 @@ class AnalyticsService
 
     /**
      * @param  array<int, \BackedEnum>  $cases
-     * @param  Collection<int, mixed>  $items
+     * @param  Collection<int|string, mixed>  $counts
      * @return array<int, array{value: string, label: string, count: int}>
      */
-    private function enumCounts(array $cases, Collection $items, string $field): array
+    private function enumCountRows(array $cases, Collection $counts): array
     {
-        $counts = $items->countBy(function ($item) use ($field) {
-            $value = $item->{$field};
-
-            return $value instanceof \BackedEnum ? $value->value : (string) $value;
-        });
-
         return collect($cases)
             ->map(fn ($case) => [
                 'value' => $case->value,
@@ -155,22 +175,26 @@ class AnalyticsService
     }
 
     /**
-     * @param  array<int, \BackedEnum>  $cases
-     * @param  Collection<int, mixed>  $items
+     * @param  Collection<int, object>  $billRows
      * @return array<int, array{value: string, label: string, count: int}>
      */
-    private function collectionCounts(array $cases, Collection $items, string $field): array
+    private function duesStatusRows(Collection $billRows): array
     {
-        return $this->enumCounts($cases, $items, $field);
+        $counts = $billRows->groupBy('status')->map(fn (Collection $rows) => (int) $rows->sum('total'));
+
+        return $this->enumCountRows(DuesBillStatus::cases(), $counts);
     }
 
     /**
-     * @param  Collection<int, FamilyMember>  $members
      * @return array<int, array{label: string, count: int}>
      */
-    private function ageCounts(Collection $members): array
+    private function ageCounts(Carbon $asOf): array
     {
-        $counts = $members->countBy(fn (FamilyMember $member) => $this->ageCategory->of($member->birth_date));
+        $counts = DB::table('family_members')
+            ->where('is_alive', true)
+            ->pluck('birth_date')
+            ->map(fn ($birthDate) => $this->ageCategory->of(Carbon::parse($birthDate)))
+            ->countBy();
 
         return collect(['balita', 'anak', 'produktif', 'lansia'])
             ->map(fn (string $category) => [
@@ -181,15 +205,15 @@ class AnalyticsService
     }
 
     /**
-     * @param  Collection<int, DuesBill>  $bills
+     * @param  Collection<int, object>  $billRows
      * @return array<int, array{label: string, billed: int, paid: int, outstanding: int}>
      */
-    private function duesByType(Collection $bills): array
+    private function duesByType(Collection $billRows): array
     {
-        return collect(DuesType::cases())->map(function (DuesType $type) use ($bills) {
-            $subset = $bills->filter(fn (DuesBill $bill) => $bill->type === $type);
-            $billed = (int) $subset->sum('amount');
-            $paid = (int) $subset->sum('paid_amount');
+        return collect(DuesType::cases())->map(function (DuesType $type) use ($billRows) {
+            $rows = $billRows->where('type', $type->value);
+            $billed = (int) $rows->sum('billed');
+            $paid = (int) $rows->sum('paid');
 
             return [
                 'label' => $type->label(),
@@ -201,7 +225,7 @@ class AnalyticsService
     }
 
     /**
-     * @param  Collection<int, GuestReport>  $guests
+     * @param  Collection<int, object>  $guests
      * @return Collection<int, array{label: string, reports: int, guests: int}>
      */
     private function guestTrend(Collection $guests, string $period): Collection
@@ -209,9 +233,11 @@ class AnalyticsService
         $monthly = $period !== 'month';
 
         return $guests
-            ->groupBy(fn (GuestReport $guest) => $monthly
-                ? $guest->visit_at->format('Y-m')
-                : $guest->visit_at->format('Y-m-d'))
+            ->groupBy(function (object $guest) use ($monthly) {
+                $visitAt = Carbon::parse($guest->visit_at);
+
+                return $monthly ? $visitAt->format('Y-m') : $visitAt->format('Y-m-d');
+            })
             ->map(function (Collection $group, string $key) use ($monthly) {
                 $date = $monthly
                     ? Carbon::createFromFormat('Y-m', $key)->startOfMonth()

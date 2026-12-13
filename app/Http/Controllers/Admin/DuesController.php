@@ -151,8 +151,8 @@ class DuesController extends Controller
             })
             ->when($request->string('period')->toString(), function (Builder $query, string $period) {
                 if (preg_match('/^(\d{4})-(0[1-9]|1[0-2])$/', $period, $matches)) {
-                    $query->whereYear('period_start', (int) $matches[1])
-                        ->whereMonth('period_start', (int) $matches[2]);
+                    $start = CarbonImmutable::create((int) $matches[1], (int) $matches[2], 1)->startOfMonth();
+                    $query->whereBetween('period_start', [$start->toDateString(), $start->endOfMonth()->toDateString()]);
                 }
             });
     }

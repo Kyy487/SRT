@@ -157,3 +157,11 @@
 - Test matrix CR-09B: login KK+NIK, register gabung KK, dan approve verifikasi tetap berhasil
   saat plaintext NIK/No.KK berbeda tapi hash cocok (simulasi kondisi pasca-switch).
 - Tes: `php artisan test` 89 lulus (350 assertions), Pint bersih, `view:cache` OK.
+
+## 2026-12-13 - Phase A (Optimalisasi Query P0)
+- `AnalyticsService`: agregasi berbasis SQL (`groupBy`/`selectRaw`/`sum`) menggantikan load tabel penuh; key output dan default 0 dipertahankan.
+- `RecalculateDuesCommand`: `SUM(paid_amount)` per bill (status Verified) + `chunkById` update; tagihan tanpa payment ter-reset 0 dengan aturan status identik.
+- `DuesBillingService`: prefetch bill existing per keluarga+tipe+frekuensi+range (skip duplikat/overlap) untuk hilangkan N+1 generate.
+- `DuesExportService::arrearsByFamily()`: tambah `?int $limit = 100` (null = tanpa batas).
+- Filter tanggal sargable: dashboard admin/warga `visit_at` via `whereBetween(startOfDay,endOfDay)`; filter periode iuran admin via `whereBetween(period_start, awal-akhir bulan DATE)`.
+- Tes: `php artisan test` 89 lulus (350 assertions), Pint bersih, `view:cache` OK, `npm run build` OK.
