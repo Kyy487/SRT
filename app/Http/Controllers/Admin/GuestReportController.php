@@ -9,6 +9,7 @@ use App\Models\GuestReport;
 use App\Services\GuestReportExportService;
 use App\Services\GuestReportService;
 use App\Support\IdentityNumber;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -90,7 +91,11 @@ class GuestReportController extends Controller
     {
         return GuestReport::with('family', 'reporter')
             ->when($status, fn (Builder $query) => $query->where('status', $status))
-            ->when($date, fn (Builder $query) => $query->whereDate('visit_at', $date))
+            ->when($date, function (Builder $query) use ($date) {
+                $day = CarbonImmutable::parse($date);
+
+                $query->whereBetween('visit_at', [$day->startOfDay(), $day->endOfDay()]);
+            })
             ->when($q, function (Builder $query) use ($q) {
                 $normalized = IdentityNumber::normalize($q);
                 $noKkHash = strlen((string) $normalized) === 16 ? IdentityNumber::hash($normalized) : null;

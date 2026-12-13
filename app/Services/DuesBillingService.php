@@ -48,8 +48,8 @@ class DuesBillingService
                 ->whereIn('family_id', $familyIds)
                 ->where('type', $type)
                 ->where('frequency', $frequency)
-                ->whereDate('period_start', '<=', $endDate)
-                ->whereDate('period_end', '>=', $startDate)
+                ->where('period_start', '<=', $endDate)
+                ->where('period_end', '>=', $startDate)
                 ->get(['family_id', 'period_start', 'period_end']);
 
             $exactStarts = $existing

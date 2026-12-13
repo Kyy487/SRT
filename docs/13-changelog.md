@@ -165,3 +165,8 @@
 - `DuesExportService::arrearsByFamily()`: tambah `?int $limit = 100` (null = tanpa batas).
 - Filter tanggal sargable: dashboard admin/warga `visit_at` via `whereBetween(startOfDay,endOfDay)`; filter periode iuran admin via `whereBetween(period_start, awal-akhir bulan DATE)`.
 - Tes: `php artisan test` 89 lulus (350 assertions), Pint bersih, `view:cache` OK, `npm run build` OK.
+
+## 2026-12-13 - Phase B (Index Performa + Sargable)
+- Migrasi additive `2026_12_13_000001_add_phase_b_performance_indexes.php`: 12 index untuk `letter_requests`, `data_update_requests`, `complaints`, `guest_reports`, `dues_bills`, `activity_logs` (sesuai klausa WHERE/ORDER BY aktif).
+- Sargable: `Admin\GuestReportController` filter tanggal tamu via `whereBetween(startOfDay,endOfDay)`; `DuesBillingService` range periode iuran via perbandingan DATE langsung (`where('period_start','<=',...)` / `where('period_end','>=',...)`).
+
