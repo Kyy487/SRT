@@ -1,5 +1,3 @@
-import './bootstrap';
-
 import Alpine from 'alpinejs';
 import { initImageUploadCompression } from './image-upload-compressor';
 

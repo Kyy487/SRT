@@ -170,3 +170,11 @@
 - Migrasi additive `2026_12_13_000001_add_phase_b_performance_indexes.php`: 12 index untuk `letter_requests`, `data_update_requests`, `complaints`, `guest_reports`, `dues_bills`, `activity_logs` (sesuai klausa WHERE/ORDER BY aktif).
 - Sargable: `Admin\GuestReportController` filter tanggal tamu via `whereBetween(startOfDay,endOfDay)`; `DuesBillingService` range periode iuran via perbandingan DATE langsung (`where('period_start','<=',...)` / `where('period_end','>=',...)`).
 
+
+## 2026-12-13 - Phase C (Frontend Dependency & Bundle Cleanup)
+- Hapus esources/js/bootstrap.js (axios tidak terpakai) dan import bootstrap dari esources/js/app.js.
+- Hapus dependency xios dan @tailwindcss/vite dari package.json; regenerasi lockfile via 
+pm install/
+pm uninstall.
+- Hapus referensi font Figtree dari 	ailwind.config.js (tanpa webfont dimuat; fallback system sans).
+- Build: JS 58.27 kB (gzip 20.86 kB), CSS 50.19 kB (gzip 8.84 kB).
