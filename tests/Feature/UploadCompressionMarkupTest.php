@@ -37,6 +37,6 @@ class UploadCompressionMarkupTest extends TestCase
             ->get(route('iuran.show', $bill))
             ->assertOk()
             ->assertSee('data-compress-image', false)
-            ->assertSee('Foto akan disiapkan otomatis; PDF tidak diubah.', false);
+            ->assertSee('Foto dikompresi otomatis; PDF tidak diubah.', false);
     }
 }

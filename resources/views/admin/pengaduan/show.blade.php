@@ -2,96 +2,129 @@
 
 @section('title', 'Tinjau Pengaduan')
 
-@section('content')
-    <div class="max-w-3xl space-y-5">
-        <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-            <div class="flex items-start justify-between gap-3">
-                <div>
-                    <h2 class="text-lg font-semibold text-slate-900">{{ $pengaduan->title }}</h2>
-                    <p class="text-sm text-slate-500">{{ $pengaduan->category->label() }} Â· {{ $pengaduan->created_at->translatedFormat('d F Y, H:i') }}</p>
-                </div>
-                <x-status :status="$pengaduan->status" />
-            </div>
+@section('actions')
+    <a href="{{ route('admin.pengaduan.index') }}" class="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[#9f1239]/30 bg-white px-3.5 py-2 text-xs font-semibold text-[#831843] transition hover:bg-[#fecdd3]/40">
+        ← Kembali
+    </a>
+@endsection
 
-            <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+@section('content')
+<div class="mx-auto max-w-3xl space-y-4">
+    <!-- 1. KARTU DETAIL PENGADUAN -->
+    <section class="overflow-hidden rounded-lg border border-[#9f1239]/30 bg-white shadow-2xs">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[#9f1239]/15 bg-[#831843] px-4 py-4 text-white sm:px-5">
+            <div>
+                <span class="block text-[10px] font-semibold uppercase tracking-wider text-[#fecdd3]">
+                    {{ $pengaduan->category->label() }} · {{ $pengaduan->created_at->translatedFormat('d F Y, H:i') }}
+                </span>
+                <h2 class="mt-0.5 text-base font-bold sm:text-lg">{{ $pengaduan->title }}</h2>
+            </div>
+            <x-status :status="$pengaduan->status" />
+        </div>
+
+        <div class="p-4 sm:p-5">
+            <dl class="grid gap-3 rounded-lg border border-[#9f1239]/20 bg-[#fff1f2]/40 p-3.5 text-xs sm:grid-cols-2">
                 <div>
-                    <dt class="text-slate-500">Pelapor</dt>
-                    <dd class="text-slate-800">{{ $pengaduan->reporter?->name ?? 'â€”' }}</dd>
+                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-[#831843]">Pelapor</dt>
+                    <dd class="mt-0.5 font-bold text-[#4c0519]">{{ $pengaduan->reporter?->name ?? '—' }}</dd>
                 </div>
                 <div>
-                    <dt class="text-slate-500">KK</dt>
-                    <dd class="text-slate-800">{{ $pengaduan->family?->maskedNoKk() ?? '-' }}</dd>
+                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-[#831843]">Nomor KK</dt>
+                    <dd class="mt-0.5 font-semibold text-[#4c0519]">{{ $pengaduan->family?->maskedNoKk() ?? '—' }}</dd>
                 </div>
                 <div>
-                    <dt class="text-slate-500">Lokasi</dt>
-                    <dd class="text-slate-800">{{ $pengaduan->location_text ?: 'â€”' }}</dd>
+                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-[#831843]">Lokasi Kejadian</dt>
+                    <dd class="mt-0.5 font-semibold text-[#4c0519]">{{ $pengaduan->location_text ?: '—' }}</dd>
                 </div>
                 @if ($pengaduan->hasCoordinates())
                     <div>
-                        <dt class="text-slate-500">Koordinat</dt>
-                        <dd class="font-mono text-slate-800">{{ $pengaduan->latitude }}, {{ $pengaduan->longitude }}</dd>
+                        <dt class="text-[10px] font-semibold uppercase tracking-wider text-[#831843]">Koordinat GPS</dt>
+                        <dd class="mt-0.5 font-semibold text-[#831843]">{{ $pengaduan->latitude }}, {{ $pengaduan->longitude }}</dd>
                     </div>
                 @endif
-                <div class="sm:col-span-2">
-                    <dt class="text-slate-500">Deskripsi</dt>
-                    <dd class="whitespace-pre-line text-slate-800">{{ $pengaduan->description }}</dd>
+                <div class="border-t border-[#9f1239]/15 pt-2.5 sm:col-span-2">
+                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-[#831843]">Deskripsi Pengaduan</dt>
+                    <dd class="mt-1 whitespace-pre-line leading-relaxed text-[#4c0519]/90">{{ $pengaduan->description }}</dd>
                 </div>
             </dl>
 
             @if ($pengaduan->photo_path)
-                <a href="{{ route('admin.pengaduan.photo', $pengaduan) }}" target="_blank"
-                   class="mt-4 inline-flex rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50">Lihat Foto</a>
+                <div class="mt-3.5">
+                    <a href="{{ route('admin.pengaduan.photo', $pengaduan) }}" target="_blank"
+                       class="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-[#9f1239]/30 bg-white px-4 py-1.5 text-xs font-semibold text-[#831843] transition hover:bg-[#fecdd3]/50">
+                        Lihat Foto Lampiran ↗
+                    </a>
+                </div>
             @endif
         </div>
+    </section>
 
-        @if (! empty($actionOptions))
-            <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-                <h3 class="font-semibold text-slate-900">Ubah Status</h3>
-                <form method="POST" action="{{ route('admin.pengaduan.status', $pengaduan) }}" class="mt-3 space-y-3">
-                    @csrf
-                    <div>
-                        <label for="status" class="block text-sm font-medium text-slate-700">Status baru</label>
-                        <select id="status" name="status" class="mt-1 w-full rounded-md border-slate-300 text-sm focus:border-emerald-500 focus:ring-emerald-500">
-                            @foreach ($actionOptions as $value => $label)
-                                <option value="{{ $value }}" @selected(old('status') === $value)>{{ $label }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label for="note" class="block text-sm font-medium text-slate-700">Catatan (wajib saat menolak)</label>
-                        <textarea id="note" name="note" rows="3" maxlength="1000"
-                                  class="mt-1 w-full rounded-md border-slate-300 text-sm focus:border-emerald-500 focus:ring-emerald-500">{{ old('note') }}</textarea>
-                    </div>
-                    <button class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600">Simpan Status</button>
-                </form>
+    <!-- 2. FORM TINDAK LANJUT PENGURUS -->
+    @if (! empty($actionOptions))
+        <section class="overflow-hidden rounded-lg border border-[#9f1239]/25 bg-white shadow-2xs">
+            <div class="border-b border-[#9f1239]/15 bg-[#fff1f2] px-4 py-3 sm:px-5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-[#831843]">Tindak Lanjut &amp; Ubah Status</h3>
             </div>
-        @endif
 
-        <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-            <h3 class="font-semibold text-slate-900">Riwayat</h3>
-            <ol class="mt-3 space-y-3">
+            <form method="POST" action="{{ route('admin.pengaduan.status', $pengaduan) }}" class="space-y-4 p-4 sm:p-5">
+                @csrf
+
+                <div>
+                    <label for="status" class="block text-xs font-semibold uppercase tracking-wider text-[#831843]">Status Baru</label>
+                    <select id="status" name="status"
+                            class="mt-1.5 block min-h-[42px] w-full rounded-lg border-[#9f1239]/30 bg-white text-xs font-semibold text-[#4c0519] focus:border-[#e11d48] focus:ring-[#e11d48]">
+                        @foreach ($actionOptions as $value => $label)
+                            <option value="{{ $value }}" @selected(old('status') === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <x-input-error :messages="$errors->get('status')" class="mt-1" />
+                </div>
+
+                <div>
+                    <label for="note" class="block text-xs font-semibold uppercase tracking-wider text-[#831843]">Catatan Tindak Lanjut (Wajib Saat Menolak)</label>
+                    <textarea id="note" name="note" rows="3" maxlength="1000"
+                              placeholder="Tuliskan keterangan penanganan atau alasan penolakan laporan..."
+                              class="mt-1.5 block w-full rounded-lg border-[#9f1239]/30 bg-white text-xs text-[#4c0519] placeholder:text-[#4c0519]/40 focus:border-[#e11d48] focus:ring-[#e11d48]">{{ old('note') }}</textarea>
+                    <x-input-error :messages="$errors->get('note')" class="mt-1" />
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="submit" class="inline-flex min-h-[42px] w-full items-center justify-center rounded-lg bg-[#e11d48] px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white shadow-2xs transition hover:bg-[#be123c] sm:w-auto">
+                        Simpan Perubahan Status →
+                    </button>
+                </div>
+            </form>
+        </section>
+    @endif
+
+    <!-- 3. TIMELINE RIWAYAT PENANGANAN -->
+    <section class="overflow-hidden rounded-lg border border-[#9f1239]/25 bg-white shadow-2xs">
+        <div class="border-b border-[#9f1239]/15 bg-[#fff1f2] px-4 py-3 sm:px-5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#831843]">Riwayat Penanganan</h3>
+        </div>
+
+        <div class="p-4 sm:p-5">
+            <ol class="space-y-3">
                 @forelse ($pengaduan->updates as $update)
-                    <li class="border-l-2 border-slate-200 pl-3">
+                    <li class="border-l-2 border-[#e11d48]/40 pl-3.5">
                         <div class="flex flex-wrap items-center gap-2">
                             @if ($update->status_after)
                                 <x-status :status="$update->status_after" />
                             @endif
-                            <span class="text-xs text-slate-500">{{ $update->created_at->translatedFormat('d M Y, H:i') }}</span>
+                            <span class="text-[11px] font-semibold text-[#831843]">{{ $update->created_at->translatedFormat('d M Y, H:i') }}</span>
                             @if ($update->actor)
-                                <span class="text-xs text-slate-400">oleh {{ $update->actor->name }}</span>
+                                <span class="text-[11px] text-[#4c0519]/70">· oleh <span class="font-semibold">{{ $update->actor->name }}</span></span>
                             @endif
                         </div>
                         @if ($update->note)
-                            <p class="mt-1 text-sm text-slate-700">{{ $update->note }}</p>
+                            <p class="mt-1.5 text-xs leading-relaxed text-[#4c0519]/90">{{ $update->note }}</p>
                         @endif
                     </li>
                 @empty
-                    <li class="text-sm text-slate-500">Belum ada riwayat.</li>
+                    <li class="text-xs text-[#4c0519]/70">Belum ada riwayat pembaruan status.</li>
                 @endforelse
             </ol>
         </div>
-
-        <a href="{{ route('admin.pengaduan.index') }}" class="text-sm text-slate-600 hover:underline">Kembali</a>
-    </div>
+    </section>
+</div>
 @endsection
-

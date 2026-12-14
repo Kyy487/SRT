@@ -7,8 +7,15 @@
     <title>{{ config('app.name', 'SRT Digital') }} - @yield('title', 'Beranda')</title>
     <x-pwa-head />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        ::selection {
+            background-color: #fecdd3;
+            color: #4c0519;
+            text-shadow: none;
+        }
+    </style>
 </head>
-<body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased">
+<body class="min-h-screen bg-[#fff1f2] font-mono font-medium text-[#4c0519] antialiased">
 @php
     $user = auth()->user();
     $rt = config('srt.rt');
@@ -61,35 +68,40 @@
     ];
 @endphp
 
-<div x-data="{ menuOpen: false }" class="min-h-screen">
-    <header class="sticky top-0 z-30 border-b border-emerald-900/10 bg-emerald-800 text-white">
+<div x-data="{ menuOpen: false }" class="flex min-h-screen flex-col">
+    <!-- Header Utama (Rose Tua #831843 + Aksen #e11d48) -->
+    <header class="sticky top-0 z-30 border-b border-[#9f1239]/30 bg-[#831843] text-white shadow-sm">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
-            <a href="{{ $homeRoute }}" class="flex min-w-0 items-center gap-3">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-sm font-bold tracking-wide">RT</span>
+            <a href="{{ $homeRoute }}" class="flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fecdd3]">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-[#e11d48] text-sm font-bold tracking-wide text-white shadow-2xs">RT</span>
                 <span class="min-w-0 leading-tight">
-                    <span class="block truncate text-base font-semibold">{{ config('app.name', 'SRT Digital') }}</span>
-                    <span class="block text-xs text-emerald-100">RT {{ $rt }} / RW {{ $rw }}</span>
+                    <span class="block truncate text-sm font-semibold text-white">{{ config('app.name', 'SRT Digital') }}</span>
+                    <span class="block text-[11px] text-[#fecdd3]">RT {{ $rt }} / RW {{ $rw }}</span>
                 </span>
             </a>
             <div class="flex items-center gap-2">
                 <div class="hidden text-right sm:block">
-                    <p class="text-sm font-medium text-white">{{ $user->name }}</p>
-                    <p class="text-xs text-emerald-100">{{ $user->role->label() }}{{ $user->jabatan ? ' · '.$user->jabatan->label() : '' }}</p>
+                    <p class="text-xs font-semibold text-white">{{ $user->name }}</p>
+                    <p class="text-[11px] text-[#fecdd3]">{{ $user->role->label() }}{{ $user->jabatan ? ' · '.$user->jabatan->label() : '' }}</p>
                 </div>
-                <a href="{{ route('profile.edit') }}" class="inline-flex min-h-[44px] items-center rounded-lg border border-emerald-600/80 px-3 text-sm font-medium text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+                <a href="{{ route('profile.edit') }}" class="inline-flex h-[40px] items-center justify-center rounded-lg border border-white/25 bg-[#e11d48] px-3.5 text-xs font-semibold text-white transition hover:bg-[#be123c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fecdd3]">
                     Profil
                 </a>
-                <form method="POST" action="{{ route('logout') }}" class="hidden sm:block">
+                <form method="POST" action="{{ route('logout') }}" class="m-0 hidden sm:flex sm:items-center">
                     @csrf
-                    <button class="inline-flex min-h-[44px] items-center rounded-lg bg-white/10 px-3 text-sm font-medium text-white transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">Keluar</button>
+                    <button type="submit" class="inline-flex h-[40px] items-center justify-center rounded-lg border border-white/20 bg-white/10 px-3.5 text-xs font-semibold text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fecdd3]">
+                        Keluar
+                    </button>
                 </form>
             </div>
         </div>
-        <nav class="hidden border-t border-emerald-700/60 bg-emerald-900/20 lg:block">
+
+        <!-- Navigasi Desktop -->
+        <nav class="hidden border-t border-white/15 bg-[#4c0519]/40 lg:block">
             <div class="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4">
                 @foreach ($nav as $item)
                     <a href="{{ route($item['route']) }}"
-                       class="inline-flex min-h-[44px] items-center whitespace-nowrap border-b-2 px-3 text-sm font-medium transition {{ request()->routeIs($item['pattern']) ? 'border-white text-white' : 'border-transparent text-emerald-100 hover:text-white' }}">
+                       class="inline-flex min-h-[44px] items-center whitespace-nowrap border-b-2 px-3 text-xs font-semibold transition {{ request()->routeIs($item['pattern']) ? 'border-[#fecdd3] bg-[#e11d48]/30 text-white' : 'border-transparent text-[#fecdd3]/85 hover:text-white' }}">
                         {{ $item['label'] }}
                     </a>
                 @endforeach
@@ -97,26 +109,29 @@
         </nav>
     </header>
 
-    <main class="mx-auto max-w-7xl px-4 py-5 pb-28 sm:px-6 lg:py-6 lg:pb-8">
-        <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <!-- Area Konten Utama -->
+    <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-4 pb-28 sm:px-6 lg:py-6 lg:pb-8">
+        <div class="mb-4 flex flex-col gap-3 rounded-lg border border-[#9f1239]/25 bg-white p-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-800">SRT Digital</p>
-                <h1 class="mt-1 text-2xl font-semibold tracking-tight text-slate-900">@yield('title', 'Beranda')</h1>
+                <span class="inline-block rounded bg-[#fecdd3] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#831843]">
+                    SRT DIGITAL · RT {{ $rt }} / RW {{ $rw }}
+                </span>
+                <h1 class="mt-1.5 text-lg font-semibold tracking-tight text-[#4c0519] sm:text-xl">@yield('title', 'Beranda')</h1>
             </div>
-            <div class="flex shrink-0 items-center gap-2">
+            <div class="flex shrink-0 flex-wrap items-center gap-2">
                 @yield('actions')
             </div>
         </div>
 
         @if (session('status'))
-            <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            <div class="mb-4 rounded-lg border border-[#059669]/30 bg-[#059669]/10 px-4 py-3 text-xs font-semibold text-[#059669]">
                 {{ session('status') }}
             </div>
         @endif
 
         @if ($errors->any())
-            <div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-                <p class="font-medium">Periksa kembali data yang diisi.</p>
+            <div class="mb-4 rounded-lg border border-[#DC2626]/30 bg-[#DC2626]/10 px-4 py-3 text-xs text-[#DC2626]">
+                <p class="font-semibold">Periksa kembali data yang diisi.</p>
                 <ul class="mt-2 list-inside list-disc space-y-1">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -128,32 +143,35 @@
         @yield('content')
     </main>
 
-    <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur lg:hidden" aria-label="Navigasi utama">
-        <div class="mx-auto grid max-w-lg grid-cols-5 gap-1 px-2 pb-[calc(env(safe-area-inset-bottom)+0.35rem)] pt-2">
+    <!-- Bottom Navigation Bar (Khusus Mobile / HP) -->
+    <nav class="fixed inset-x-0 bottom-0 z-40 border-t-2 border-[#9f1239] bg-white/95 backdrop-blur lg:hidden" aria-label="Navigasi utama">
+        <div class="mx-auto grid max-w-lg grid-cols-5 gap-1 px-2 pb-[calc(env(safe-area-inset-bottom)+0.35rem)] pt-1.5">
             @foreach ($mobileNav as $item)
                 @php $active = request()->routeIs($item['pattern']); @endphp
-                <a href="{{ route($item['route']) }}" class="flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-medium {{ $active ? 'bg-emerald-50 text-emerald-800' : 'text-slate-500 hover:text-slate-800' }}" @if($active) aria-current="page" @endif>
-                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">{!! $icons[$item['icon']] ?? $icons['home'] !!}</svg>
+                <a href="{{ route($item['route']) }}" class="flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-lg px-1 text-[11px] transition {{ $active ? 'bg-[#fecdd3]/70 font-semibold text-[#e11d48]' : 'font-medium text-[#4c0519]/70 hover:bg-[#fff1f2] hover:text-[#4c0519]' }}" @if($active) aria-current="page" @endif>
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor" aria-hidden="true">{!! $icons[$item['icon']] ?? $icons['home'] !!}</svg>
                     <span class="truncate">{{ $item['label'] }}</span>
                 </a>
             @endforeach
-            <button type="button" @click="menuOpen = true" class="flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-medium {{ request()->routeIs(collect($nav)->pluck('pattern')->all()) && !request()->routeIs(collect($mobileNav)->pluck('pattern')->all()) ? 'bg-emerald-50 text-emerald-800' : 'text-slate-500 hover:text-slate-800' }}" aria-haspopup="dialog" aria-controls="mobile-menu" :aria-expanded="menuOpen.toString()">
-                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">{!! $icons['menu'] !!}</svg>
+            <button type="button" @click="menuOpen = true" class="flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-lg px-1 text-[11px] transition {{ request()->routeIs(collect($nav)->pluck('pattern')->all()) && !request()->routeIs(collect($mobileNav)->pluck('pattern')->all()) ? 'bg-[#fecdd3]/70 font-semibold text-[#e11d48]' : 'font-medium text-[#4c0519]/70 hover:bg-[#fff1f2] hover:text-[#4c0519]' }}" aria-haspopup="dialog" aria-controls="mobile-menu" :aria-expanded="menuOpen.toString()">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor" aria-hidden="true">{!! $icons['menu'] !!}</svg>
                 <span>Menu</span>
             </button>
         </div>
     </nav>
 
+    <!-- Drawer Menu Layanan Lengkap (Mobile) -->
     <div x-cloak x-show="menuOpen" class="fixed inset-0 z-50 lg:hidden" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu layanan">
-        <div x-show="menuOpen" x-transition.opacity class="absolute inset-0 bg-slate-900/40" @click="menuOpen = false"></div>
-        <div x-show="menuOpen" x-transition class="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-2xl bg-white px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 shadow-xl">
-            <div class="mx-auto mb-3 h-1.5 w-12 rounded-full bg-slate-200"></div>
-            <div class="mb-4 flex items-start justify-between gap-3">
+        <div x-show="menuOpen" x-transition.opacity class="absolute inset-0 bg-[#4c0519]/50" @click="menuOpen = false"></div>
+        <div x-show="menuOpen" x-transition class="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-2xl border-t-2 border-[#e11d48] bg-[#fff1f2] px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 shadow-xl">
+            <div class="mx-auto mb-3 h-1.5 w-12 rounded-full bg-[#9f1239]/30"></div>
+            <div class="mb-4 flex items-start justify-between gap-3 rounded-lg border border-[#9f1239]/25 bg-white p-3">
                 <div>
-                    <p class="text-base font-semibold text-slate-900">Menu Layanan</p>
-                    <p class="mt-0.5 text-sm text-slate-500">{{ $user->name }} · {{ $user->role->label() }}</p>
+                    <span class="inline-block rounded bg-[#fecdd3] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#831843]">MENU LAYANAN</span>
+                    <p class="mt-1 text-sm font-semibold text-[#4c0519]">{{ $user->name }}</p>
+                    <p class="text-xs text-[#4c0519]/75">{{ $user->role->label() }}{{ $user->jabatan ? ' · '.$user->jabatan->label() : '' }}</p>
                 </div>
-                <button type="button" @click="menuOpen = false" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">
+                <button type="button" @click="menuOpen = false" class="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-[#9f1239]/25 bg-[#fff1f2] text-[#4c0519] hover:bg-[#fecdd3]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e11d48]">
                     <span class="sr-only">Tutup menu</span>
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
@@ -161,17 +179,17 @@
             <div class="grid grid-cols-2 gap-2">
                 @foreach ($nav as $item)
                     @php $active = request()->routeIs($item['pattern']); @endphp
-                    <a href="{{ route($item['route']) }}" class="flex min-h-[52px] items-center gap-3 rounded-xl border px-3 py-2 text-sm font-medium {{ $active ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50' }}">
-                        <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">{!! $icons[$item['icon']] ?? $icons['home'] !!}</svg>
-                        <span>{{ $item['label'] }}</span>
+                    <a href="{{ route($item['route']) }}" class="flex min-h-[48px] items-center gap-2.5 rounded-lg border px-3 py-2 text-xs font-semibold transition {{ $active ? 'border-[#e11d48] bg-[#fecdd3] text-[#831843]' : 'border-[#9f1239]/25 bg-white text-[#4c0519] hover:border-[#e11d48]/50 hover:bg-[#fecdd3]/30' }}">
+                        <svg class="h-4 w-4 shrink-0 {{ $active ? 'text-[#e11d48]' : 'text-[#831843]' }}" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor" aria-hidden="true">{!! $icons[$item['icon']] ?? $icons['home'] !!}</svg>
+                        <span class="truncate">{{ $item['label'] }}</span>
                     </a>
                 @endforeach
             </div>
-            <div class="mt-4 grid grid-cols-2 gap-2 border-t border-slate-100 pt-4">
-                <a href="{{ route('profile.edit') }}" class="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-200 px-3 text-sm font-medium text-slate-700 hover:bg-slate-50">Profil</a>
-                <form method="POST" action="{{ route('logout') }}">
+            <div class="mt-4 grid grid-cols-2 gap-2 border-t border-[#9f1239]/20 pt-4">
+                <a href="{{ route('profile.edit') }}" class="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#9f1239]/30 bg-white px-3 text-xs font-semibold text-[#4c0519] hover:bg-[#fecdd3]/40">Profil Akun</a>
+                <form method="POST" action="{{ route('logout') }}" class="m-0">
                     @csrf
-                    <button class="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-slate-100 px-3 text-sm font-medium text-slate-700 hover:bg-slate-200">Keluar</button>
+                    <button type="submit" class="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#DC2626] px-3 text-xs font-semibold text-white hover:bg-[#DC2626]/90">Keluar</button>
                 </form>
             </div>
         </div>

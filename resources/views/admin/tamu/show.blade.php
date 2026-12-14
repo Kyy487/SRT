@@ -2,91 +2,116 @@
 
 @section('title', 'Tinjau Laporan Tamu')
 
-@section('content')
-    <div class="max-w-3xl space-y-5">
-        <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-            <div class="flex items-start justify-between gap-3">
-                <div>
-                    <h2 class="text-lg font-semibold text-slate-900">{{ $tamu->guest_name }}</h2>
-                    <p class="text-sm text-slate-500">{{ $tamu->visit_at->translatedFormat('d F Y, H:i') }}</p>
-                </div>
-                <x-status :status="$tamu->status" />
-            </div>
+@section('actions')
+    <a href="{{ route('admin.tamu.index') }}" class="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[#9f1239]/30 bg-white px-3.5 py-2 text-xs font-semibold text-[#831843] transition hover:bg-[#fecdd3]/40">
+        ← Kembali
+    </a>
+@endsection
 
-            <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+@section('content')
+<div class="mx-auto max-w-3xl space-y-4">
+    <!-- 1. KARTU DETAIL LAPORAN TAMU -->
+    <section class="overflow-hidden rounded-lg border border-[#9f1239]/30 bg-white shadow-2xs">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[#9f1239]/15 bg-[#831843] px-4 py-4 text-white sm:px-5">
+            <div>
+                <span class="block text-[10px] font-semibold uppercase tracking-wider text-[#fecdd3]">
+                    Waktu Kunjungan: {{ $tamu->visit_at->translatedFormat('d F Y, H:i') }}
+                </span>
+                <h2 class="mt-0.5 text-base font-bold sm:text-lg">{{ $tamu->guest_name }}</h2>
+            </div>
+            <x-status :status="$tamu->status" />
+        </div>
+
+        <div class="p-4 sm:p-5">
+            <dl class="grid gap-3 rounded-lg border border-[#9f1239]/20 bg-[#fff1f2]/40 p-3.5 text-xs sm:grid-cols-2">
                 <div>
-                    <dt class="text-slate-500">Jumlah Tamu</dt>
-                    <dd class="text-slate-800">{{ $tamu->guest_count }} orang</dd>
+                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-[#831843]">Jumlah Tamu</dt>
+                    <dd class="mt-0.5 font-bold text-[#4c0519]">{{ $tamu->guest_count }} orang</dd>
                 </div>
                 <div>
-                    <dt class="text-slate-500">Nomor WhatsApp</dt>
-                    <dd class="text-slate-800">{{ $tamu->guest_phone }}</dd>
+                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-[#831843]">Nomor WhatsApp</dt>
+                    <dd class="mt-0.5 font-semibold text-[#4c0519]">{{ $tamu->guest_phone }}</dd>
                 </div>
                 <div class="sm:col-span-2">
-                    <dt class="text-slate-500">Alamat/Asal</dt>
-                    <dd class="text-slate-800">{{ $tamu->guest_address }}</dd>
+                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-[#831843]">Alamat / Asal Daerah</dt>
+                    <dd class="mt-0.5 font-semibold text-[#4c0519]">{{ $tamu->guest_address }}</dd>
                 </div>
                 <div class="sm:col-span-2">
-                    <dt class="text-slate-500">Tujuan Kunjungan</dt>
-                    <dd class="text-slate-800">{{ $tamu->purpose }}</dd>
+                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-[#831843]">Tujuan Kunjungan</dt>
+                    <dd class="mt-0.5 font-semibold text-[#4c0519]">{{ $tamu->purpose }}</dd>
                 </div>
                 <div>
-                    <dt class="text-slate-500">Rencana Pulang</dt>
-                    <dd class="text-slate-800">{{ $tamu->leave_at?->translatedFormat('d F Y, H:i') ?? '-' }}</dd>
+                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-[#831843]">Rencana Pulang</dt>
+                    <dd class="mt-0.5 font-semibold text-[#4c0519]">{{ $tamu->leave_at?->translatedFormat('d F Y, H:i') ?? '—' }}</dd>
                 </div>
                 <div>
-                    <dt class="text-slate-500">Plat Kendaraan</dt>
-                    <dd class="text-slate-800">{{ $tamu->vehicle_plate ?: '-' }}</dd>
+                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-[#831843]">Plat Kendaraan</dt>
+                    <dd class="mt-0.5 font-bold text-[#831843]">{{ $tamu->vehicle_plate ?: '—' }}</dd>
+                </div>
+
+                <div class="border-t border-[#9f1239]/15 pt-2.5">
+                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-[#831843]">Pelapor (Warga)</dt>
+                    <dd class="mt-0.5 font-bold text-[#4c0519]">{{ $tamu->reporter?->name ?? '—' }}</dd>
+                </div>
+                <div class="border-t border-[#9f1239]/15 pt-2.5">
+                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-[#831843]">No. KK Tuan Rumah</dt>
+                    <dd class="mt-0.5 font-semibold text-[#4c0519]">{{ $tamu->family?->maskedNoKk() ?? '—' }}</dd>
                 </div>
                 <div>
-                    <dt class="text-slate-500">Pelapor</dt>
-                    <dd class="text-slate-800">{{ $tamu->reporter?->name ?? '-' }}</dd>
+                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-[#831843]">Kepala Keluarga</dt>
+                    <dd class="mt-0.5 font-semibold text-[#4c0519]">{{ $tamu->family?->head_of_family_name ?? '—' }}</dd>
                 </div>
                 <div>
-                    <dt class="text-slate-500">KK</dt>
-                    <dd class="text-slate-800">{{ $tamu->family?->maskedNoKk() ?? '-' }}</dd>
+                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-[#831843]">Waktu Dilaporkan</dt>
+                    <dd class="mt-0.5 font-semibold text-[#4c0519]">{{ $tamu->created_at->translatedFormat('d F Y, H:i') }}</dd>
                 </div>
-                <div>
-                    <dt class="text-slate-500">Kepala Keluarga</dt>
-                    <dd class="text-slate-800">{{ $tamu->family?->head_of_family_name ?? '-' }}</dd>
-                </div>
-                <div>
-                    <dt class="text-slate-500">Dilaporkan</dt>
-                    <dd class="text-slate-800">{{ $tamu->created_at->translatedFormat('d F Y, H:i') }}</dd>
-                </div>
+
                 @if ($tamu->notes)
-                    <div class="sm:col-span-2">
-                        <dt class="text-slate-500">Catatan</dt>
-                        <dd class="whitespace-pre-line text-slate-800">{{ $tamu->notes }}</dd>
+                    <div class="border-t border-[#9f1239]/15 pt-2.5 sm:col-span-2">
+                        <dt class="text-[10px] font-semibold uppercase tracking-wider text-[#831843]">Catatan Tambahan</dt>
+                        <dd class="mt-1 whitespace-pre-line leading-relaxed text-[#4c0519]/90">{{ $tamu->notes }}</dd>
                     </div>
                 @endif
             </dl>
         </div>
+    </section>
 
-        @if (! empty($actionOptions))
-            <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-                <h3 class="font-semibold text-slate-900">Ubah Status</h3>
-                <form method="POST" action="{{ route('admin.tamu.status', $tamu) }}" class="mt-3 space-y-3">
-                    @csrf
-                    <div>
-                        <label for="status" class="block text-sm font-medium text-slate-700">Status baru</label>
-                        <select id="status" name="status" class="mt-1 w-full rounded-md border-slate-300 text-sm focus:border-emerald-500 focus:ring-emerald-500">
-                            @foreach ($actionOptions as $value => $label)
-                                <option value="{{ $value }}" @selected(old('status') === $value)>{{ $label }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label for="note" class="block text-sm font-medium text-slate-700">Catatan (wajib saat membatalkan)</label>
-                        <textarea id="note" name="note" rows="3" maxlength="1000"
-                                  class="mt-1 w-full rounded-md border-slate-300 text-sm focus:border-emerald-500 focus:ring-emerald-500">{{ old('note') }}</textarea>
-                    </div>
-                    <button class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600">Simpan Status</button>
-                </form>
+    <!-- 2. PANEL UBAH STATUS LAPORAN TAMU -->
+    @if (! empty($actionOptions))
+        <section class="overflow-hidden rounded-lg border border-[#9f1239]/25 bg-white shadow-2xs">
+            <div class="border-b border-[#9f1239]/15 bg-[#fff1f2] px-4 py-3 sm:px-5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-[#831843]">Tindak Lanjut &amp; Ubah Status</h3>
             </div>
-        @endif
 
-        <a href="{{ route('admin.tamu.index') }}" class="text-sm text-slate-600 hover:underline">Kembali</a>
-    </div>
+            <form method="POST" action="{{ route('admin.tamu.status', $tamu) }}" class="space-y-4 p-4 sm:p-5">
+                @csrf
+
+                <div>
+                    <label for="status" class="block text-xs font-semibold uppercase tracking-wider text-[#831843]">Status Baru</label>
+                    <select id="status" name="status"
+                            class="mt-1.5 block min-h-[42px] w-full rounded-lg border-[#9f1239]/30 bg-white text-xs font-semibold text-[#4c0519] focus:border-[#e11d48] focus:ring-[#e11d48]">
+                        @foreach ($actionOptions as $value => $label)
+                            <option value="{{ $value }}" @selected(old('status') === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <x-input-error :messages="$errors->get('status')" class="mt-1" />
+                </div>
+
+                <div>
+                    <label for="note" class="block text-xs font-semibold uppercase tracking-wider text-[#831843]">Catatan Pengurus (Wajib Saat Membatalkan)</label>
+                    <textarea id="note" name="note" rows="3" maxlength="1000"
+                              placeholder="Tuliskan catatan verifikasi atau alasan pembatalan laporan..."
+                              class="mt-1.5 block w-full rounded-lg border-[#9f1239]/30 bg-white text-xs text-[#4c0519] placeholder:text-[#4c0519]/40 focus:border-[#e11d48] focus:ring-[#e11d48]">{{ old('note') }}</textarea>
+                    <x-input-error :messages="$errors->get('note')" class="mt-1" />
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="submit" class="inline-flex min-h-[42px] w-full items-center justify-center rounded-lg bg-[#e11d48] px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white shadow-2xs transition hover:bg-[#be123c] sm:w-auto">
+                        Simpan Perubahan Status →
+                    </button>
+                </div>
+            </form>
+        </section>
+    @endif
+</div>
 @endsection
-

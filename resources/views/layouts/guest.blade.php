@@ -9,22 +9,49 @@
         <x-pwa-head />
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
-    <body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased">
-        <div class="flex min-h-screen flex-col justify-center px-4 py-8 sm:px-6">
-            <div class="mx-auto w-full max-w-md">
-                <a href="/" class="mx-auto flex w-fit items-center gap-3 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2">
-                    <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-800 text-sm font-bold tracking-wide text-white shadow-sm">RT</span>
-                    <span class="leading-tight">
-                        <span class="block text-base font-semibold text-slate-900">{{ config('app.name', 'SRT Digital') }}</span>
-                        <span class="block text-sm text-slate-500">RT {{ config('srt.rt') }} / RW {{ config('srt.rw') }}</span>
-                    </span>
-                </a>
 
-                <div class="mt-6 rounded-2xl border border-slate-200 bg-white px-5 py-6 shadow-sm sm:px-6">
-                    {{ $slot }}
+        <style>
+            ::selection {
+                background-color: #fecdd3;
+                color: #4c0519;
+                text-shadow: none;
+            }
+        </style>
+    </head>
+    <body class="min-h-screen bg-[#fff1f2] font-mono font-medium text-[#4c0519] antialiased">
+        <div class="flex min-h-screen flex-col justify-center px-4 py-6 sm:px-6">
+            <div class="mx-auto w-full max-w-md">
+                <!-- Kartu Utama dengan Header Rose Tua Terintegrasi -->
+                <div class="overflow-hidden rounded-lg border border-[#9f1239]/30 bg-white shadow-sm">
+                    <!-- Banner Identitas Aplikasi di Atas Kartu -->
+                    <div class="border-b border-[#9f1239]/25 bg-[#831843] px-5 py-4 text-white">
+                        <a href="/" class="flex items-center justify-between gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fecdd3]">
+                            <div class="flex items-center gap-3">
+                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-[#e11d48] text-sm font-bold tracking-wide text-white shadow-2xs">
+                                    RT
+                                </span>
+                                <div class="leading-tight">
+                                    <span class="block text-sm font-bold text-white">{{ config('app.name', 'SRT Digital') }}</span>
+                                    <span class="block text-[11px] text-[#fecdd3]">Portal Layanan Warga</span>
+                                </div>
+                            </div>
+                            <span class="rounded border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#fecdd3]">
+                                RT {{ config('srt.rt') }} / RW {{ config('srt.rw') }}
+                            </span>
+                        </a>
+                    </div>
+
+                    <!-- Isi Form (Login / Register / Reset Password) -->
+                    <div class="px-5 py-5 sm:px-6">
+                        {{ $slot }}
+                    </div>
                 </div>
-                <p class="mt-4 text-center text-xs text-slate-500">Layanan administrasi warga RT {{ config('srt.rt') }} / RW {{ config('srt.rw') }}.</p>
+
+                <!-- Footer Ringkas -->
+                <div class="mt-4 flex items-center justify-between px-1 text-[11px] text-[#831843]/80">
+                    <span>Sistem Administrasi RT</span>
+                    <span>RT {{ config('srt.rt') }} / RW {{ config('srt.rw') }}</span>
+                </div>
             </div>
         </div>
     </body>
