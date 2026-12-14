@@ -31,3 +31,8 @@ android/**/*.keystore
 .DS_Store
 Thumbs.db
 *.log
+
+# Local env / generated secrets
+*.env
+*.env.*
+!*.env.example

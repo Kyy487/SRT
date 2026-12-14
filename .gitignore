@@ -53,3 +53,24 @@ Thumbs.db
 /auth.json
 Homestead.json
 Homestead.yaml
+
+# Secrets / certificates (jangan commit credential)
+*.pem
+*.p12
+*.pfx
+*.p8
+*.jks
+*.keystore
+*.der
+*.crt.local
+google-services.json
+GoogleService-Info.plist
+firebase-service-account*.json
+service-account*.json
+
+# Docker / deploy local overrides
+/docker-compose.override.yml
+/docker-compose.*.local.yml
+/.env.production
+/.env.staging
+/.env.backup
