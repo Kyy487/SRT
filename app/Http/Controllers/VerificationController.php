@@ -6,6 +6,7 @@ use App\Enums\ChangeType;
 use App\Enums\RequestStatus;
 use App\Enums\VerificationStatus;
 use App\Http\Requests\SubmitVerificationRequest;
+use App\Services\ImageUploadService;
 use App\Services\VerificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,7 +37,7 @@ class VerificationController extends Controller
         ]);
     }
 
-    public function store(SubmitVerificationRequest $request): RedirectResponse
+    public function store(SubmitVerificationRequest $request, ImageUploadService $images): RedirectResponse
     {
         $user = $request->user();
 
@@ -48,8 +49,8 @@ class VerificationController extends Controller
             return redirect()->route('dashboard');
         }
 
-        $kkPath = $request->file('kk_photo')->store("verifications/{$user->id}", 'local');
-        $ktpPath = $request->file('ktp_photo')->store("verifications/{$user->id}", 'local');
+        $kkPath = $images->storeImage($request->file('kk_photo'), "verifications/{$user->id}", 'local', 1600, 82, 'kk_photo');
+        $ktpPath = $images->storeImage($request->file('ktp_photo'), "verifications/{$user->id}", 'local', 1600, 82, 'ktp_photo');
 
         $this->verification->submit($user, [
             'ktp_nik' => $request->string('ktp_nik'),

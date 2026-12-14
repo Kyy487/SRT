@@ -48,8 +48,8 @@ class DuesExportService
         $query = Family::query()
             ->join('dues_bills', 'dues_bills.family_id', '=', 'families.id')
             ->where('dues_bills.status', '!=', DuesBillStatus::Lunas->value)
-            ->selectRaw('families.id, families.no_kk, families.head_of_family_name, families.address_block, SUM(dues_bills.amount - dues_bills.paid_amount) as outstanding, COUNT(dues_bills.id) as open_bills')
-            ->groupBy('families.id', 'families.no_kk', 'families.head_of_family_name', 'families.address_block')
+            ->selectRaw('families.id, families.no_kk_last4, families.head_of_family_name, families.address_block, SUM(dues_bills.amount - dues_bills.paid_amount) as outstanding, COUNT(dues_bills.id) as open_bills')
+            ->groupBy('families.id', 'families.no_kk_last4', 'families.head_of_family_name', 'families.address_block')
             ->orderByDesc('outstanding');
 
         if ($limit !== null) {

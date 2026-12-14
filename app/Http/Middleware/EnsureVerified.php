@@ -13,10 +13,21 @@ class EnsureVerified
         $user = $request->user();
 
         if (! $user) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Unauthenticated.'], 401);
+            }
+
             return redirect()->route('login');
         }
 
         if (! $user->isApproved()) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Akun Anda belum terverifikasi.',
+                    'verification_status' => $user->verification_status->value,
+                ], 403);
+            }
+
             return redirect()->route('verifikasi.show')
                 ->with('status', 'Akun Anda belum terverifikasi.');
         }

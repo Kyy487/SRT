@@ -21,8 +21,8 @@ class SubmitVerificationRequest extends FormRequest
             'ktp_gender' => ['required', Rule::enum(Gender::class)],
             'ktp_birth_date' => ['required', 'date', 'before:today'],
             'ktp_relationship' => ['required', Rule::enum(Relationship::class)],
-            'kk_photo' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
-            'ktp_photo' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
+            'kk_photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,heic,heif', 'max:5120'],
+            'ktp_photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,heic,heif', 'max:5120'],
         ];
     }
 }

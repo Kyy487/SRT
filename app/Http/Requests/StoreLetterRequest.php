@@ -22,7 +22,7 @@ class StoreLetterRequest extends FormRequest
                 Rule::exists('family_members', 'id')->where('family_id', $this->user()->family_id),
             ],
             'purpose_description' => ['required', 'string', 'max:1000'],
-            'attachment' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+            'attachment' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,heic,heif,pdf', 'max:5120'],
         ];
     }
 
@@ -30,6 +30,7 @@ class StoreLetterRequest extends FormRequest
     {
         return [
             'family_member_id.exists' => 'Anggota keluarga tidak ditemukan pada KK Anda.',
+            'attachment.mimes' => 'Lampiran harus berformat jpg, jpeg, png, webp, heic/heif, atau pdf.',
         ];
     }
 }

@@ -8,6 +8,7 @@ use App\Http\Requests\StoreDuesPaymentRequest;
 use App\Models\DuesBill;
 use App\Models\DuesPayment;
 use App\Services\DuesPaymentService;
+use App\Services\ImageUploadService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -48,12 +49,12 @@ class DuesController extends Controller
         ]);
     }
 
-    public function pay(StoreDuesPaymentRequest $request, DuesBill $tagihan): RedirectResponse
+    public function pay(StoreDuesPaymentRequest $request, DuesBill $tagihan, ImageUploadService $images): RedirectResponse
     {
         Gate::authorize('pay', $tagihan);
 
         $data = $request->validated();
-        $proof = $request->file('proof')->store("dues/{$tagihan->family_id}", 'local');
+        $proof = $images->storeImageOrFile($request->file('proof'), "dues/{$tagihan->family_id}", 'local', 'proof');
 
         $this->service->submit(
             $tagihan,

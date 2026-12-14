@@ -28,7 +28,7 @@ class LoginRequest extends FormRequest
             'no_kk' => ['required_if:mode,kk', 'nullable', 'digits:16'],
             'nik' => ['required_if:mode,kk', 'nullable', 'digits:16'],
             'password' => ['required', 'string'],
-            'remember' => ['nullable', 'boolean'],
+            'remember' => ['nullable'],
         ];
     }
 

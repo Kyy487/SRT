@@ -19,7 +19,7 @@ class StoreComplaintRequest extends FormRequest
             'category' => ['required', Rule::enum(ComplaintCategory::class)],
             'title' => ['required', 'string', 'max:150'],
             'description' => ['required', 'string', 'max:2000'],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,heic,heif', 'max:5120'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'location_text' => ['nullable', 'string', 'max:150'],
@@ -45,7 +45,7 @@ class StoreComplaintRequest extends FormRequest
             'title.required' => 'Judul pengaduan wajib diisi.',
             'description.required' => 'Deskripsi pengaduan wajib diisi.',
             'photo.image' => 'Foto harus berupa gambar.',
-            'photo.mimes' => 'Foto harus berformat jpg, jpeg, atau png.',
+            'photo.mimes' => 'Foto harus berformat jpg, jpeg, png, webp, atau heic/heif.',
             'photo.max' => 'Ukuran foto maksimal 5 MB.',
         ];
     }

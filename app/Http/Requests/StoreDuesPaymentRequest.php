@@ -16,7 +16,7 @@ class StoreDuesPaymentRequest extends FormRequest
         return [
             'paid_amount' => ['required', 'integer', 'min:1'],
             'paid_at' => ['required', 'date', 'before_or_equal:today'],
-            'proof' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+            'proof' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,heic,heif,pdf', 'max:5120'],
         ];
     }
 
@@ -28,7 +28,7 @@ class StoreDuesPaymentRequest extends FormRequest
             'paid_at.required' => 'Tanggal pembayaran wajib diisi.',
             'paid_at.before_or_equal' => 'Tanggal pembayaran tidak boleh melebihi hari ini.',
             'proof.required' => 'Bukti pembayaran wajib diunggah.',
-            'proof.mimes' => 'Bukti harus berformat jpg, jpeg, png, atau pdf.',
+            'proof.mimes' => 'Bukti harus berformat jpg, jpeg, png, webp, heic/heif, atau pdf.',
             'proof.max' => 'Ukuran bukti maksimal 5 MB.',
         ];
     }

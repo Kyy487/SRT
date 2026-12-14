@@ -7,6 +7,7 @@ use App\Enums\LetterType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreLetterRequest;
 use App\Models\LetterRequest;
+use App\Services\ImageUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -30,10 +31,10 @@ class LetterRequestController extends Controller
         ]);
     }
 
-    public function store(StoreLetterRequest $request): RedirectResponse
+    public function store(StoreLetterRequest $request, ImageUploadService $images): RedirectResponse
     {
         $user = $request->user();
-        $attachment = $request->file('attachment')->store("letters/{$user->id}", 'local');
+        $attachment = $images->storeImageOrFile($request->file('attachment'), "letters/{$user->id}", 'local', 'attachment');
 
         $letter = LetterRequest::create([
             'user_id' => $user->id,

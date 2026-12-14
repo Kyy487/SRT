@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreComplaintRequest;
 use App\Models\Complaint;
 use App\Services\ComplaintService;
+use App\Services\ImageUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -33,13 +34,13 @@ class ComplaintController extends Controller
         ]);
     }
 
-    public function store(StoreComplaintRequest $request): RedirectResponse
+    public function store(StoreComplaintRequest $request, ImageUploadService $images): RedirectResponse
     {
         $user = $request->user();
         $data = $request->validated();
 
         $data['photo_path'] = $request->hasFile('photo')
-            ? $request->file('photo')->store("complaints/{$user->family_id}", 'local')
+            ? $images->storeImage($request->file('photo'), "complaints/{$user->family_id}", 'local', 1600, 82, 'photo')
             : null;
 
         $complaint = $this->service->create($user, $data);

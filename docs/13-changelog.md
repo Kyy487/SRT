@@ -1,17 +1,32 @@
-# 13 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Changelog
+# 13 - Changelog
 
-## 2026-12-09 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â v1.0 Rancangan dikunci
+## 2026-12-14 - Sinkronisasi Kontrak API Mobile
+- Perbaikan kontrak `/api/v1/admin/queue`: `type/counts` diselaraskan ke key mobile (`verifikasi/surat/pengaduan/iuran`) agar antrean pengurus tampil dan bisa dibuka.
+- Payload API diselaraskan ke mobile: payment (`paid_amount`, `admin_notes`, `has_proof`, `created_at` + alias kompatibilitas), bill (`family.head_of_family_name/address_block`), letter (`applicant`), complaint update (`actor`), verification requester (`email/phone_whatsapp`).
+- Diagnosa data: bukti iuran masuk DB (payment id 5 pending); pengajuan surat dari HP belum tersimpan. Reproduksi API menunjukkan submit surat gagal 422 bila lampiran bukan format gambar/PDF (contoh `.txt`); submit dengan lampiran gambar valid berhasil (ditutup oleh regression test).
+- Regression test API ditambah; `php artisan test --compact tests/Feature/Api/V1/MobileApiTest.php` lulus (10 passed).
+
+## 2026-12-13 - Audit Backend, Fix Data, dan Hardening Kecil
+- Audit runtime: MySQL lokal dinyalakan; srt:backup dibuat sebelum migrasi; migrasi Phase B index (2026_12_13_000001) dijalankan.
+- Hasil verifikasi: php artisan test --compact 89 lulus (350 assertions), Pint lulus, smoke test web admin/warga dan endpoint verify publik lulus.
+- Data integrity: backfill letter_sequences untuk 2026 agar nomor surat berikutnya tidak bentrok dengan data selesai yang sudah ada; generate PDF surat selesai yang belum memiliki generated_pdf_path.
+- Data demo: isi 3 guest_reports demo karena tabel tamu kosong setelah migrasi diterapkan pada DB existing.
+- Fix kecil: emember login tidak lagi gagal validasi saat checkbox mengirim on; timezone default aplikasi diubah ke Asia/Jakarta (override via APP_TIMEZONE).
+- API mobile /api/v1 diimplementasikan (Sanctum token): auth/login-register-me-logout, meta, verification, dashboard/family/letters/complaints/guests/dues/announcements/events, admin queue/dashboard/detail+aksi, endpoint file privat; test API ditambah dan suite penuh 95 lulus.
+- Upload gambar dinormalisasi server-side: foto resize/kompres ke JPEG (max 1600px, q82), HEIC/HEIF ditolak dengan pesan jelas; PDF tetap disimpan apa adanya.
+
+## 2026-12-09 ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â v1.0 Rancangan dikunci
 - Tambah verifikasi identitas akun (NIK + foto KK/KTP, gate `verified`).
 - Hapus peran jabatan `bendahara`.
 - Arsitektur final: Laravel Blade + MySQL, auth sesi.
 - Kontrak HTTP/API + Kontrak AI.
 
-## 2026-12-09 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â v1.1 Amandemen verifikasi
+## 2026-12-09 ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â v1.1 Amandemen verifikasi
 - Verifikasi boleh oleh anggota KK mana pun yang dewasa (>=17 th / menikah).
 - Approve membuat `family_members` dari data verifikasi (bukan menimpa kepala_keluarga).
 - Register tidak lagi mengumpulkan identitas diri (pindah ke verifikasi).
 
-## 2026-12-09 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â v1.2 Payload pending + member_id + login
+## 2026-12-09 ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â v1.2 Payload pending + member_id + login
 - Pending verifikasi disimpan di `data_update_requests.payload_json` (`change_type=verifikasi`).
 - `users.member_id` (UNIQUE, NULLABLE) ditautkan saat approve dalam 1 DB transaction.
 - `families(1)-N users` dipertahankan; 1 akun/KK ditegakkan di FormRequest/Service.
@@ -20,12 +35,12 @@
 - Derivatif G dikonfirmasi: `ChangeType=verifikasi`, path foto di `payload_json`,
   apply transaksional saat approve (pindah -> `is_alive=false`), tolak register bila `no_kk` ada.
 
-## 2026-12-09 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Implementasi Fase 1
+## 2026-12-09 ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â Implementasi Fase 1
 - Scaffold Laravel 12 + Breeze + paket (dompdf, qrcode).
 - Migrasi 8 tabel, enum, model, service, policy, controller, view.
 - Seeder demo, test, pint.
 
-## 2026-12-09 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Implementasi Fase 1 (selesai)
+## 2026-12-09 ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â Implementasi Fase 1 (selesai)
 - Auth: login dua mode (email/KK+NIK), redirect berbasis status verifikasi & peran,
   register KK + anti-duplikat `no_kk`, alur `/verifikasi` (submit + approve/reject).
 - FormRequest: verifikasi, perubahan data (bayi vs anggota), surat, agenda, pengumuman.
@@ -37,7 +52,6 @@
 - Query `FIELD()` diganti `CASE` agar kompatibel MySQL & SQLite (test).
 - `profile.destroy` tidak diekspos; partial verifikasi email Breeze dibersihkan.
 - Route: 61 rute (web+api). Uji: 38 test / 97 assertion lulus; Pint bersih; view cache OK.
-
 
 ## 2026-12-09 - CR-02 Fase 2 (Pengaduan, Iuran, Hardening)
 - Pengaduan warga: kategori, foto/GPS opsional berpasangan, timeline `complaint_updates`,
@@ -78,7 +92,7 @@
   `selesai|dibatalkan`, dan mengekspor CSV.
 - Tambah `GuestReportService` (transaksi + `lockForUpdate`), `GuestReportExportService`,
   `GuestReportPolicy`, FormRequest, controller warga/admin, route, navigasi, dan view.
-- Dashboard warga/pengurus menampilkan kartu ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“Tamu Hari IniÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â; badge status diperluas.
+- Dashboard warga/pengurus menampilkan kartu ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œTamu Hari IniÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â; badge status diperluas.
 - Data demo: laporan tamu hari ini, besok, dan dibatalkan; dokumentasi `00-06`, `09`, `11`,
   `13`, `14`, `15`, `16`, README, dan ADR-15 diperbarui.
 - Tes: +11 feature test (`GuestReportFlowTest`); `php artisan test` 66 lulus
@@ -104,7 +118,7 @@
 - Lock `users` saat submit dan lock `families` saat approve; tolak NIK pending, NIK
   lintas KK, anggota yang sudah punya akun, dan kepala keluarga ganda.
 - Tampilkan jumlah akun per KK di kependudukan dan detail verifikasi; perbarui copy
-  register/login menjadi ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“Daftar / Gabung KKÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â.
+  register/login menjadi ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œDaftar / Gabung KKÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â.
 - Tanpa tabel/kolom baru. Dokumen `00-06`, `09`, `11`, `13`, `14`, `16`, README,
   dan ADR-17 diperbarui.
 - Tes: +8 feature test; `php artisan test` 78 lulus (272 assertions), `pint` bersih,
@@ -169,7 +183,6 @@
 ## 2026-12-13 - Phase B (Index Performa + Sargable)
 - Migrasi additive `2026_12_13_000001_add_phase_b_performance_indexes.php`: 12 index untuk `letter_requests`, `data_update_requests`, `complaints`, `guest_reports`, `dues_bills`, `activity_logs` (sesuai klausa WHERE/ORDER BY aktif).
 - Sargable: `Admin\GuestReportController` filter tanggal tamu via `whereBetween(startOfDay,endOfDay)`; `DuesBillingService` range periode iuran via perbandingan DATE langsung (`where('period_start','<=',...)` / `where('period_end','>=',...)`).
-
 
 ## 2026-12-13 - Phase C (Frontend Dependency & Bundle Cleanup)
 - Hapus esources/js/bootstrap.js (axios tidak terpakai) dan import bootstrap dari esources/js/app.js.

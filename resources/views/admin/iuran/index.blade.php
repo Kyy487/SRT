@@ -133,7 +133,7 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($arrears as $row)
                         <tr>
-                            <td class="px-2 py-2 font-mono text-xs">{{ \App\Support\IdentityNumber::mask($row->no_kk) }}</td>
+                            <td class="px-2 py-2 font-mono text-xs">{{ $row->no_kk_last4 ? str_repeat('*', 12).$row->no_kk_last4 : '-' }}</td>
                             <td class="px-2 py-2 text-slate-700">{{ $row->head_of_family_name }}</td>
                             <td class="px-2 py-2 text-slate-600">{{ $row->address_block }}</td>
                             <td class="px-2 py-2 text-slate-600">{{ $row->open_bills }}</td>

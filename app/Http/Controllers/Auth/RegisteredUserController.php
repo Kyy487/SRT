@@ -32,8 +32,7 @@ class RegisteredUserController extends Controller
             $noKkHash = IdentityNumber::hash($noKk);
 
             $family = Family::query()
-                ->where('no_kk_hash', $noKkHash)
-                ->orWhere('no_kk', $noKk)
+                ->when($noKkHash, fn ($q) => $q->where('no_kk_hash', $noKkHash)->orWhere('no_kk', $noKk))
                 ->lockForUpdate()
                 ->first();
 
