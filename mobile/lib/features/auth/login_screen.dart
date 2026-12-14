@@ -67,9 +67,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   decoration: BoxDecoration(color: Tk.primarySoft, borderRadius: BorderRadius.circular(16)),
                   child: Column(
                     children: [
-                      Row(
+                      const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: const [
+                        children: [
                           _Tile(Icons.home_outlined),
                           SizedBox(width: 8),
                           _Tile(Icons.mail_outline),

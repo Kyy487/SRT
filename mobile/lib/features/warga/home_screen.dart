@@ -83,7 +83,7 @@ class _HomeScreenState extends State<HomeScreen> with Loader<HomeScreen, WargaDa
               StatItem(rupiahShort(d.outstandingTotal), 'Tagihan', d.outstandingTotal > 0 ? Tk.danger : Tk.success),
             ]),
             const SizedBox(height: 18),
-            SectionTitle('Pengumuman terbaru'),
+            const SectionTitle('Pengumuman terbaru'),
             const SizedBox(height: 10),
             if (d.announcements.isEmpty) const EmptyState('Belum ada pengumuman'),
             for (final a in d.announcements) ...[

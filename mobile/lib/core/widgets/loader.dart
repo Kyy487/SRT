@@ -5,8 +5,8 @@ import '../state/app_state.dart';
 
 /// Pola muat data: menyimpan Future, bisa dimuat ulang (retry / tarik-untuk-segarkan).
 ///
-///   class _S extends State<S> with Loader<S, Foo> {
-///     @override Future<Foo> fetch(Repository r) => r.foo();
+///   class _S extends State&lt;S&gt; with Loader&lt;S, Foo&gt; {
+///     @override Future&lt;Foo&gt; fetch(Repository r) => r.foo();
 ///   }
 mixin Loader<W extends StatefulWidget, T> on State<W> {
   late Future<T> future;

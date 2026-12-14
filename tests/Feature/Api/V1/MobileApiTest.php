@@ -203,4 +203,39 @@ class MobileApiTest extends TestCase
 
         $response->assertStatus(422)->assertJsonValidationErrors(['proof']);
     }
+
+    public function test_verification_upload_heic_returns_photo_field_error(): void
+    {
+        Storage::fake('local');
+        $user = User::factory()->create(['verification_status' => VerificationStatus::Unverified, 'role' => Role::Warga]);
+        Sanctum::actingAs($user);
+
+        $response = $this->post('/api/v1/verification', [
+            'ktp_nik' => '3273010101010001',
+            'ktp_gender' => 'laki_laki',
+            'ktp_birth_date' => '1990-01-01',
+            'ktp_relationship' => 'kepala_keluarga',
+            'kk_photo' => UploadedFile::fake()->create('kk.heic', 10, 'image/heic'),
+            'ktp_photo' => UploadedFile::fake()->image('ktp.jpg'),
+        ], ['Accept' => 'application/json']);
+
+        $response->assertStatus(422)->assertJsonValidationErrors(['kk_photo']);
+    }
+
+    public function test_complaint_upload_heic_returns_photo_field_error(): void
+    {
+        Storage::fake('local');
+        $family = Family::factory()->create();
+        $user = User::factory()->create(['family_id' => $family->id, 'verification_status' => VerificationStatus::Approved, 'role' => Role::Warga]);
+        Sanctum::actingAs($user);
+
+        $response = $this->post('/api/v1/complaints', [
+            'category' => 'kebersihan',
+            'title' => 'Sampah menumpuk',
+            'description' => 'Sampah belum diangkut.',
+            'photo' => UploadedFile::fake()->create('foto.heic', 10, 'image/heic'),
+        ], ['Accept' => 'application/json']);
+
+        $response->assertStatus(422)->assertJsonValidationErrors(['photo']);
+    }
 }

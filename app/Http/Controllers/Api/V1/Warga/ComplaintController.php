@@ -29,7 +29,7 @@ class ComplaintController extends ApiController
     {
         $data = $request->validated();
         $data['photo_path'] = $request->hasFile('photo')
-            ? $images->storeImage($request->file('photo'), 'complaints')
+            ? $images->storeImage($request->file('photo'), 'complaints', 'local', 1600, 82, 'photo')
             : null;
 
         $complaint = $service->create($request->user(), $data);

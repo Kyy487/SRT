@@ -79,7 +79,7 @@ class MockRepository implements Repository {
 
     _payments = [
       Payment(id: 1, paidAmount: 15000, paidAt: _ago(const Duration(days: 30)), status: 'verified', statusLabel: 'Terverifikasi', hasProof: true, createdAt: _ago(const Duration(days: 30)), bill: nov),
-      Payment(id: 2, paidAmount: 15000, paidAt: _ago(const Duration(hours: 4)), status: 'pending', statusLabel: 'Menunggu Verifikasi', hasProof: true, createdAt: _ago(const Duration(hours: 4)), bill: Bill(id: 9, type: 'sampah', typeLabel: 'Iuran Sampah', periodLabel: 'Desember 2026', amount: 15000, paid: 0, outstanding: 15000, dueDate: null, status: 'belum_bayar', statusLabel: 'Belum Bayar', hasPending: true, familyHead: 'Sari Lestari', familyAddress: 'Jl. Melati No. 3')),
+      Payment(id: 2, paidAmount: 15000, paidAt: _ago(const Duration(hours: 4)), status: 'pending', statusLabel: 'Menunggu Verifikasi', hasProof: true, createdAt: _ago(const Duration(hours: 4)), bill: const Bill(id: 9, type: 'sampah', typeLabel: 'Iuran Sampah', periodLabel: 'Desember 2026', amount: 15000, paid: 0, outstanding: 15000, dueDate: null, status: 'belum_bayar', statusLabel: 'Belum Bayar', hasPending: true, familyHead: 'Sari Lestari', familyAddress: 'Jl. Melati No. 3')),
     ];
 
     _guests = [
