@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../core/calc.dart';
 import '../../core/format.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/loader.dart';
 import '../../core/widgets/ui_basics.dart';
 import '../../core/widgets/ui_chrome.dart';
+import '../../core/widgets/public_weather_card.dart';
 import '../../data/models.dart';
 import '../../data/repository.dart';
 import 'complaints_screens.dart';
@@ -77,10 +79,12 @@ class _HomeScreenState extends State<HomeScreen> with Loader<HomeScreen, WargaDa
               ],
             ),
             const SizedBox(height: 14),
+            const PublicWeatherCard(compact: true),
+            const SizedBox(height: 14),
             StatStrip([
               StatItem('${d.activeLetters}', 'Surat aktif', Tk.primary),
               StatItem('${d.openComplaints}', 'Pengaduan', Tk.warning),
-              StatItem(rupiahShort(d.outstandingTotal), 'Tagihan', d.outstandingTotal > 0 ? Tk.danger : Tk.success),
+              StatItem(rupiahShort(d.outstandingTotal), 'Tunggakan', d.outstandingTotal > 0 ? Tk.danger : Tk.success),
             ]),
             const SizedBox(height: 18),
             const SectionTitle('Pengumuman terbaru'),
@@ -140,9 +144,11 @@ class _Hero extends StatelessWidget {
           Text(
             b == null || d.outstandingTotal == 0
                 ? 'Semua iuran sudah lunas. Terima kasih!'
-                : '${b.typeLabel} · jatuh tempo ${tgl(b.dueDate)}',
+                : '${b.typeLabel} • jatuh tempo ${tgl(b.dueDate)} (${Calc.dueLabel(b.dueDate)})',
             style: Ts.caption(Tk.primarySoft),
           ),
+          const SizedBox(height: 4),
+          Text('Hitung tunggakan: Σ sisa tagihan belum lunas = ${rupiah(d.outstandingTotal)}', style: Ts.caption(Tk.primarySoft)),
           if (onPay != null && d.outstandingTotal > 0) ...[
             const SizedBox(height: 12),
             GestureDetector(

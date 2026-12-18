@@ -25,6 +25,13 @@ class Meta {
   final List<Option> relationships;
   final List<Option> occupancyStatuses;
   final List<Option> announcementPriorities;
+  final String publicApiName;
+  final String publicApiUrl;
+  final String publicApiSource;
+  final double rtOfficeLat;
+  final double rtOfficeLng;
+  final int slaTargetDays;
+  final int guestReportHours;
   const Meta({
     required this.letterTypes,
     required this.complaintCategories,
@@ -32,15 +39,34 @@ class Meta {
     required this.relationships,
     required this.occupancyStatuses,
     required this.announcementPriorities,
+    this.publicApiName = '',
+    this.publicApiUrl = '',
+    this.publicApiSource = '',
+    this.rtOfficeLat = 0,
+    this.rtOfficeLng = 0,
+    this.slaTargetDays = 2,
+    this.guestReportHours = 24,
   });
-  factory Meta.fromJson(Map<String, dynamic> j) => Meta(
-        letterTypes: _opts(j['letter_types']),
-        complaintCategories: _opts(j['complaint_categories']),
-        genders: _opts(j['genders']),
-        relationships: _opts(j['relationships']),
-        occupancyStatuses: _opts(j['occupancy_statuses']),
-        announcementPriorities: _opts(j['announcement_priorities']),
-      );
+  factory Meta.fromJson(Map<String, dynamic> j) {
+    final publicApi = j['public_api'] is Map ? Map<String, dynamic>.from(j['public_api']) : const <String, dynamic>{};
+    final geo = j['geo'] is Map ? Map<String, dynamic>.from(j['geo']) : const <String, dynamic>{};
+    final sla = j['sla'] is Map ? Map<String, dynamic>.from(j['sla']) : const <String, dynamic>{};
+    return Meta(
+      letterTypes: _opts(j['letter_types']),
+      complaintCategories: _opts(j['complaint_categories']),
+      genders: _opts(j['genders']),
+      relationships: _opts(j['relationships']),
+      occupancyStatuses: _opts(j['occupancy_statuses']),
+      announcementPriorities: _opts(j['announcement_priorities']),
+      publicApiName: _s(publicApi['name']),
+      publicApiUrl: _s(publicApi['url']),
+      publicApiSource: _s(publicApi['source']),
+      rtOfficeLat: _d(geo['rt_office_lat']) ?? 0,
+      rtOfficeLng: _d(geo['rt_office_lng']) ?? 0,
+      slaTargetDays: _i(sla['target_days'] ?? 2),
+      guestReportHours: _i(sla['guest_report_hours'] ?? 24),
+    );
+  }
 }
 
 class LabelCount {

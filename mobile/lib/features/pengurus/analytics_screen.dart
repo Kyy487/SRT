@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/calc.dart';
 import '../../core/format.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/tokens.dart';
@@ -82,7 +83,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         const SizedBox(height: 8),
                         KvRow('Ditagihkan', rupiah(a.billed)),
                         KvRow('Terbayar', rupiah(a.paid)),
-                        KvRow('Tunggakan', rupiah(a.outstanding), bold: true),
+                        KvRow('Tunggakan (ditagih-terbayar)', rupiah(a.outstanding), bold: true),
+                        KvRow('Collection rate', '${Calc.collectionRate(a.paid, a.billed).toStringAsFixed(1)}%'),
                       ],
                     ),
                   ),
@@ -107,7 +109,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         const SizedBox(height: 6),
                         KvRow('Kartu Keluarga', '${a.families}'),
                         KvRow('Anggota keluarga', '${a.members}'),
-                        KvRow('Penerima bansos', '${a.bansos}'),
+                        KvRow('Rata-rata jiwa/KK', Calc.perUnit(a.members, a.families).toStringAsFixed(2)),
+                        KvRow('Penerima bansos', '${a.bansos} (${Calc.ratioPercent(a.bansos, a.families).toStringAsFixed(1)}%)'),
                         const SizedBox(height: 8),
                         _group('Kelompok usia', a.age),
                       ],

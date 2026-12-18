@@ -9,6 +9,7 @@ import '../../core/widgets/ui_chrome.dart';
 import '../../core/widgets/ui_forms.dart';
 import '../../data/models.dart';
 import '../../data/repository.dart';
+import '../common/about_screen.dart';
 import '../warga/info_screens.dart';
 
 class AdminAccountScreen extends StatelessWidget {
@@ -60,6 +61,8 @@ class AdminAccountScreen extends StatelessWidget {
           ListRowTile(icon: Icons.event_outlined, title: 'Kalender kegiatan', subtitle: 'Agenda rapat dan acara', showChevron: true, onTap: () => push<void>(context, const CalendarScreen())),
           const SizedBox(height: 10),
           ListRowTile(icon: Icons.mail_outline, title: 'Kontak', subtitle: '${u.email} · ${u.phone}'),
+          const SizedBox(height: 10),
+          ListRowTile(icon: Icons.info_outline, title: 'Tentang Aplikasi', subtitle: 'Versi, tim, dan URL API publik', showChevron: true, onTap: () => push<void>(context, const AboutScreen())),
           const SizedBox(height: 16),
           SrtButton(
             label: 'Keluar',

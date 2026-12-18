@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/calc.dart';
 import '../../core/format.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/config.dart';
@@ -54,6 +55,8 @@ class _DuesScreenState extends State<DuesScreen> with Loader<DuesScreen, BillsRe
                       Text('TOTAL BELUM DIBAYAR', style: Ts.caption(Tk.primarySoft)),
                       const SizedBox(height: 4),
                       Text(rupiah(r.outstandingTotal), style: Ts.display(Tk.onPrimary)),
+                      const SizedBox(height: 6),
+                      Text('Rumus: total tunggakan = Σ (nominal - terbayar terverifikasi)', style: Ts.caption(Tk.primarySoft)),
                     ],
                   ),
                 ),
@@ -83,8 +86,8 @@ class _DuesScreenState extends State<DuesScreen> with Loader<DuesScreen, BillsRe
                 for (final b in list) ...[
                   ListRowTile(
                     icon: Icons.account_balance_wallet_outlined,
-                    title: '${b.typeLabel} · ${b.periodLabel}',
-                    subtitle: b.isPaid ? rupiah(b.amount) : '${rupiah(b.outstanding)} · jatuh tempo ${tgl(b.dueDate)}',
+                    title: '${b.typeLabel} • ${b.periodLabel}',
+                    subtitle: b.isPaid ? '${rupiah(b.amount)} • lunas' : '${rupiah(b.outstanding)} • jatuh tempo ${tgl(b.dueDate)} (${Calc.dueLabel(b.dueDate)})',
                     trailing: b.hasPending ? const StatusBadge('Diverifikasi', BadgeKind.info) : StatusBadge.status(b.statusLabel, b.status),
                     onTap: () => _open(b),
                   ),
@@ -145,8 +148,11 @@ class _BillDetailScreenState extends State<BillDetailScreen> with Loader<BillDet
                         const SizedBox(height: 8),
                         KvRow('Tagihan', rupiah(b.amount)),
                         KvRow('Terbayar', rupiah(b.paid)),
-                        KvRow('Sisa', rupiah(b.outstanding), bold: true),
+                        KvRow('Sisa (nominal - terbayar)', rupiah(b.outstanding), bold: true),
+                        KvRow('Progres bayar', '${Calc.collectionRate(b.paid, b.amount).toStringAsFixed(1)}%'),
                         KvRow('Jatuh tempo', tgl(b.dueDate)),
+                        KvRow('Countdown', Calc.dueLabel(b.dueDate, isPaid: b.isPaid)),
+                        KvRow('Sisa bayar', rupiah(Calc.sisaTagihan(b.amount, b.paid)), bold: true),
                       ],
                     ),
                   ),
@@ -245,7 +251,8 @@ class _PayBillScreenState extends State<PayBillScreen> {
                   const SizedBox(height: 6),
                   KvRow('Tagihan', rupiah(b.amount)),
                   KvRow('Terbayar', rupiah(b.paid)),
-                  KvRow('Sisa', rupiah(b.outstanding), bold: true),
+                  KvRow('Sisa (tagihan - terbayar)', rupiah(b.outstanding), bold: true),
+                  KvRow('Batas bayar', '1 s/d ${rupiah(b.outstanding)}'),
                 ],
               ),
             ),
@@ -281,14 +288,20 @@ class _PayBillScreenState extends State<PayBillScreen> {
               controller: _amount,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              validator: (v) => (int.tryParse(v ?? '') ?? 0) >= 1 ? null : 'Nominal tidak valid',
+              validator: (v) {
+                final n = int.tryParse(v ?? '') ?? 0;
+                final sisa = widget.bill.outstanding;
+                if (n < 1) return 'Nominal tidak valid';
+                if (n > sisa) return 'Maksimal ${rupiah(sisa)} (sisa tagihan)';
+                return null;
+              },
             ),
             const SizedBox(height: 14),
             DateField(label: 'Tanggal bayar', value: _paidAt, lastDate: DateTime.now(), onChanged: (d) => _paidAt = d),
             const SizedBox(height: 14),
             UploadBox(label: 'Bukti pembayaran', path: _proof, allowPdf: true, hint: 'Unggah foto / screenshot / PDF bukti transfer', onPicked: (p) => _proof = p),
             const SizedBox(height: 14),
-            const InfoBanner('Transfer sesuai nominal, lalu unggah bukti. Pengurus memverifikasi dalam 1×24 jam.'),
+                        const InfoBanner('Hitung: sisa = nominal tagihan - terbayar terverifikasi. Nominal bayar harus > 0 dan <= sisa. Pengurus memverifikasi dalam 1-24 jam.'),
           ],
         ),
       ),

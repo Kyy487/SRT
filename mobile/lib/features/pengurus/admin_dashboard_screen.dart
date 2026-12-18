@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/calc.dart';
 import '../../core/format.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/loader.dart';
@@ -104,6 +105,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Loader
                       ProgressLine(frac),
                       const SizedBox(height: 6),
                       Text('${rupiah(d.monthPaid)} terkumpul dari ${rupiah(d.monthBilled)}', style: Ts.caption()),
+                      const SizedBox(height: 4),
+                      Text('Rumus: collection rate = terbayar / tertagih x 100% = ${Calc.collectionRate(d.monthPaid, d.monthBilled).toStringAsFixed(1)}%', style: Ts.caption(Tk.primary)),
+                      Text('Sisa bulan ini: ${rupiah(Calc.sisaTagihan(d.monthBilled, d.monthPaid))}', style: Ts.caption()),
                     ],
                   ),
                 ),

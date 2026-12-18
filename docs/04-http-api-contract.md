@@ -1,4 +1,4 @@
-# 04 — Kontrak HTTP/API
+﻿# 04 â€” Kontrak HTTP/API
 
 Monolith server-side: "API" = kontrak HTTP internal + 1 endpoint JSON publik.
 
@@ -10,7 +10,7 @@ Monolith server-side: "API" = kontrak HTTP internal + 1 endpoint JSON publik.
 - Status: `200 302 401 403 404 409 419 422 500`.
 - Error envelope (JSON): `{ "message": "...", "errors": { "field": ["..."] } }`
 
-## Login (Opsi 1 — dua mode)
+## Login (Opsi 1 â€” dua mode)
 | Mode | Kredensial | Berlaku |
 |---|---|---|
 | A | `email` + `password` | semua status (termasuk unverified) |
@@ -23,9 +23,9 @@ Mode B resolve (CR-09B): lookup `families.no_kk_hash` -> `family_members.nik_has
 |---|---|---|---|---|
 | POST | `/register` | no_kk, head_of_family_name*, address_block*, occupancy_status*, name, email, phone_whatsapp, password, password_confirmation | 302 -> `/verifikasi` (unverified) | 422 (validasi) |
 | POST | `/login` | mode, email/no_kk, nik?, password, remember? | 302 -> `/verifikasi`/`/dashboard` | 422 |
-| POST | `/logout` | – | 302 -> `/login` | – |
-| GET | `/api/v1/verify/{token}` | – | 200 JSON | 404 |
-| GET | `/verify/{token}` | – | 200 HTML | – |
+| POST | `/logout` | â€“ | 302 -> `/login` | â€“ |
+| GET | `/api/v1/verify/{token}` | â€“ | 200 JSON | 404 |
+| GET | `/verify/{token}` | â€“ | 200 HTML | â€“ |
 
 `*` Data KK wajib hanya jika `no_kk` belum terdaftar. Jika sudah ada, akun bergabung
 ke KK tersebut dan data KK existing tidak diubah.
@@ -39,44 +39,52 @@ ke KK tersebut dan data KK existing tidak diubah.
 ```
 404: `{ "valid": false, "message": "Surat tidak ditemukan." }` (tanpa NIK/lampiran).
 
+## Mobile API v1 (tambahan redesign/Evaluasi 3)
+- GET /api/v1/meta (auth:sanctum): mengembalikan enum + konstanta non-breaking:
+  - pp{name,rt,rw,kelurahan,kecamatan,city}`r
+  - public_api{name,url,source} (URL endpoint API publik untuk layar Tentang)
+  - geo{rt_office_lat,rt_office_lng} (konstanta hitung jarak)
+  - sla{target_days,guest_report_hours}`r
+- Nilai berasal dari config/srt.php / env SRT_PUBLIC_WEATHER_*, SRT_RT_OFFICE_*, SRT_SLA_TARGET_DAYS, SRT_GUEST_REPORT_HOURS.
+
 ## Verifikasi Akun
 | Method | Path | Body | Sukses | Error |
 |---|---|---|---|---|
-| GET | `/verifikasi` | – | HTML status/form | – |
+| GET | `/verifikasi` | â€“ | HTML status/form | â€“ |
 | POST | `/verifikasi` | ktp_nik, ktp_gender, ktp_birth_date, ktp_relationship, kk_photo, ktp_photo | 302 -> pending | 422 (syarat/NIK pending) |
-| GET | `/admin/verifikasi` | – | HTML list prioritas (filter change_type=verifikasi) | – |
-| GET | `/admin/verifikasi/{request}` | – | HTML review | 404 |
-| POST | `/admin/verifikasi/{request}/approve` | – | 302 (member dibuat/ditautkan, akun approved) | 422 (NIK/akun/kepala keluarga/state) |
+| GET | `/admin/verifikasi` | â€“ | HTML list prioritas (filter change_type=verifikasi) | â€“ |
+| GET | `/admin/verifikasi/{request}` | â€“ | HTML review | 404 |
+| POST | `/admin/verifikasi/{request}/approve` | â€“ | 302 (member dibuat/ditautkan, akun approved) | 422 (NIK/akun/kepala keluarga/state) |
 | POST | `/admin/verifikasi/{request}/reject` | admin_notes | 302 | 422 |
 
 ## Warga (auth, verified)
 | Method | Path | Body/Query | Sukses | Error |
 |---|---|---|---|---|
-| GET | `/dashboard` | – | HTML | – |
-| GET | `/keluarga` | – | HTML KK + anggota + kategori usia | – |
-| GET | `/keluarga/perubahan` | – | HTML riwayat | – |
+| GET | `/dashboard` | â€“ | HTML | â€“ |
+| GET | `/keluarga` | â€“ | HTML KK + anggota + kategori usia | â€“ |
+| GET | `/keluarga/perubahan` | â€“ | HTML riwayat | â€“ |
 | POST | `/keluarga/perubahan` | change_type, payload[description], supporting_doc | 302 | 422 |
-| GET | `/surat` | – | HTML list + status | – |
+| GET | `/surat` | â€“ | HTML list + status | â€“ |
 | POST | `/surat` | letter_type, family_member_id?, purpose_description, attachment | 302 -> `/surat/{id}` | 422 |
-| GET | `/surat/{letter}` | – | HTML detail + timeline | 403/404 |
-| GET | `/surat/{letter}/pdf` | – | `application/pdf` | 403/404 |
-| GET | `/kalender` | – | HTML agenda | – |
-| GET | `/pengumuman` | – | HTML pengumuman | – |
+| GET | `/surat/{letter}` | â€“ | HTML detail + timeline | 403/404 |
+| GET | `/surat/{letter}/pdf` | â€“ | `application/pdf` | 403/404 |
+| GET | `/kalender` | â€“ | HTML agenda | â€“ |
+| GET | `/pengumuman` | â€“ | HTML pengumuman | â€“ |
 
 ## Pengurus (auth, verified, role:pengurus)
 | Method | Path | Body/Query | Sukses | Error |
 |---|---|---|---|---|
-| GET | `/admin/dashboard` | – | HTML metrik ringkas | – |
+| GET | `/admin/dashboard` | â€“ | HTML metrik ringkas | â€“ |
 | GET | `/admin/analitik` | period? (`month|quarter|year`) | HTML agregat + filter periode | 403 (bukan pengurus) |
-| GET | `/admin/kependudukan` | q, occupancy, category(balita/lansia/bansos) | HTML tabel | – |
-| GET | `/admin/kependudukan/export` | filter sama | `text/csv` | – |
-| GET | `/admin/perubahan` | – | HTML list (non-verifikasi) | – |
-| POST | `/admin/perubahan/{request}/approve` | – | 302 (apply) | 422 |
+| GET | `/admin/kependudukan` | q, occupancy, category(balita/lansia/bansos) | HTML tabel | â€“ |
+| GET | `/admin/kependudukan/export` | filter sama | `text/csv` | â€“ |
+| GET | `/admin/perubahan` | â€“ | HTML list (non-verifikasi) | â€“ |
+| POST | `/admin/perubahan/{request}/approve` | â€“ | 302 (apply) | 422 |
 | POST | `/admin/perubahan/{request}/reject` | admin_notes | 302 | 422 |
-| GET | `/admin/surat` | status? | HTML list | – |
-| GET | `/admin/surat/{letter}` | – | HTML review | 404 |
-| POST | `/admin/surat/{letter}/process` | – | 302 | 422 |
-| POST | `/admin/surat/{letter}/approve` | – | 302 (nomor+qr+pdf) | 422 |
+| GET | `/admin/surat` | status? | HTML list | â€“ |
+| GET | `/admin/surat/{letter}` | â€“ | HTML review | 404 |
+| POST | `/admin/surat/{letter}/process` | â€“ | 302 | 422 |
+| POST | `/admin/surat/{letter}/approve` | â€“ | 302 (nomor+qr+pdf) | 422 |
 | POST | `/admin/surat/{letter}/reject` | rejection_reason | 302 | 422 |
 | resource | `/admin/kalender` | title, category, description?, location, start_time, end_time | 302 | 422 |
 | resource | `/admin/pengumuman` | title, content, priority, published_at? | 302 | 422 |
@@ -112,3 +120,4 @@ ke KK tersebut dan data KK existing tidak diubah.
 - Aksi verifikasi/tolak/ubah status -> redirect back dengan flash `status`.
 - Bukti/foto tidak ada di disk -> 404.
 - Laporan tamu: status final tidak dapat diubah; pembatalan tanpa `note` -> 422.
+

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../core/calc.dart';
 import '../../core/format.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/tokens.dart';
@@ -58,7 +59,7 @@ class _LettersScreenState extends State<LettersScreen> with Loader<LettersScreen
                   ListRowTile(
                     icon: Icons.mail_outline,
                     title: l.typeLabel,
-                    subtitle: l.number ?? 'Diajukan ${tgl(l.createdAt)}',
+                    subtitle: '${l.number ?? 'Diajukan ${tgl(l.createdAt)}'} • ${Calc.durationLabel(Calc.durationBetween(l.createdAt, l.approvedAt ?? DateTime.now()))}',
                     trailing: StatusBadge.status(l.statusLabel, l.status),
                     onTap: () => _open(LetterDetailScreen(letterId: l.id)),
                   ),
@@ -231,6 +232,10 @@ class LetterBody extends StatelessWidget {
               if (l.memberName != null) KvRow('Untuk', l.memberName!),
               if (l.applicantName != null) KvRow('Pemohon', l.applicantName!),
               KvRow('Diajukan', tglJam(l.createdAt)),
+              KvRow('Durasi proses', Calc.durationLabel(Calc.durationBetween(l.createdAt, l.approvedAt ?? DateTime.now()))),
+              KvRow('SLA (target 2 hari)', l.approvedAt == null
+                  ? 'Dalam proses'
+                  : (Calc.slaOnTime(l.createdAt, l.approvedAt, 2) ? 'Tepat waktu' : 'Melebihi SLA')),
             ],
           ),
         ),

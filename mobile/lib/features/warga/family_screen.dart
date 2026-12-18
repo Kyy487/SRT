@@ -59,6 +59,23 @@ class FamilyBody extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          SrtCard(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Ringkasan hitung kependudukan', style: Ts.subtitle()),
+                const SizedBox(height: 6),
+                KvRow('Total anggota', '${family.members.length} jiwa'),
+                KvRow('Rata-rata usia', family.members.isEmpty
+                    ? '-'
+                    : '${(family.members.map((m) => m.age).fold<int>(0, (a,b)=>a+b) / family.members.length).toStringAsFixed(1)} tahun'),
+                KvRow('Anak/Remaja (<18)', '${family.members.where((m) => m.age < 18).length}'),
+                KvRow('Lansia (>=60)', '${family.members.where((m) => m.age >= 60).length}'),
+              ],
+            ),
+          ),
           const SizedBox(height: 16),
           SectionTitle('Anggota keluarga (${family.members.length})'),
           const SizedBox(height: 10),
@@ -67,7 +84,7 @@ class FamilyBody extends StatelessWidget {
             ListRowTile(
               icon: Icons.person_outline,
               title: m.fullName,
-              subtitle: '${m.relationshipLabel} · ${m.age} th · ${m.genderLabel}',
+              subtitle: '${m.relationshipLabel} • ${m.age} th (hitung dari tanggal lahir) • ${m.genderLabel}',
             ),
             const SizedBox(height: 10),
           ],

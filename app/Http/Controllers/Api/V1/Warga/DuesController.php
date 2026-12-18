@@ -6,6 +6,7 @@ use App\Enums\DuesBillStatus;
 use App\Http\Controllers\Api\V1\ApiController;
 use App\Http\Requests\StoreDuesPaymentRequest;
 use App\Models\DuesBill;
+use App\Models\DuesPayment;
 use App\Services\DuesPaymentService;
 use App\Services\ImageUploadService;
 use Carbon\CarbonImmutable;

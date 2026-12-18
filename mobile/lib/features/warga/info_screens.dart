@@ -5,6 +5,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/loader.dart';
 import '../../core/widgets/ui_basics.dart';
 import '../../core/widgets/ui_chrome.dart';
+import '../../core/widgets/public_weather_card.dart';
 import '../../data/models.dart';
 import '../../data/repository.dart';
 
@@ -64,6 +65,8 @@ class _InfoScreenState extends State<InfoScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            const PublicWeatherCard(),
+            const SizedBox(height: 12),
             FilterChips(labels: const ['Pengumuman', 'Kalender'], selected: _tab, onSelected: (i) => setState(() => _tab = i)),
             const SizedBox(height: 12),
             Offstage(offstage: _tab != 0, child: AnnouncementList(key: _ann)),

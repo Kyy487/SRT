@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../../core/calc.dart';
 import '../../core/format.dart';
 import '../../core/state/app_state.dart';
+import '../../core/config.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/loader.dart';
 import '../../core/widgets/ui_basics.dart';
@@ -191,10 +193,20 @@ class _CreateComplaintScreenState extends State<CreateComplaintScreen> with Load
                     ToggleCard(
                       icon: Icons.place_outlined,
                       title: 'Lampirkan lokasi GPS saya',
-                      subtitle: _pos == null ? 'Membantu pengurus menemukan lokasi' : '${_pos!.latitude.toStringAsFixed(5)}, ${_pos!.longitude.toStringAsFixed(5)}',
+                      subtitle: _pos == null
+                          ? 'Membantu pengurus menemukan lokasi'
+                          : '${_pos!.latitude.toStringAsFixed(5)}, ${_pos!.longitude.toStringAsFixed(5)} • ${Calc.distanceLabel(Calc.haversineKm(_pos!.latitude, _pos!.longitude, Config.rtOfficeLat, Config.rtOfficeLng))} dari Balai RT',
                       value: _gps,
                       onChanged: _toggleGps,
                     ),
+                    if (_pos != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(
+                          'Hitung jarak (Haversine): ${Calc.distanceLabel(Calc.haversineKm(_pos!.latitude, _pos!.longitude, Config.rtOfficeLat, Config.rtOfficeLng))} ke Balai RT',
+                          style: Ts.caption(Tk.primary),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -268,7 +280,10 @@ class ComplaintBody extends StatelessWidget {
               if (c.lat != null && c.lng != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
-                  child: Text('GPS: ${c.lat!.toStringAsFixed(5)}, ${c.lng!.toStringAsFixed(5)}', style: Ts.caption()),
+                  child: Text(
+                    'GPS: ${c.lat!.toStringAsFixed(5)}, ${c.lng!.toStringAsFixed(5)} • ${Calc.distanceLabel(Calc.haversineKm(c.lat!, c.lng!, Config.rtOfficeLat, Config.rtOfficeLng))} dari Balai RT',
+                    style: Ts.caption(),
+                  ),
                 ),
             ],
           ),

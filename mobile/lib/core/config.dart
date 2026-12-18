@@ -25,4 +25,19 @@ class Config {
     ('Ronda / Keamanan', '0812-0000-0002'),
     ('Ambulans', '119'),
   ];
+
+  static const String publicApiName = 'BMKG Prakiraan Cuaca';
+  static const String publicApiUrl =
+      'https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=32.17.07.2008';
+  static const String publicApiSource = 'https://data.bmkg.go.id/';
+
+  static const double rtOfficeLat = -6.786306;
+  static const double rtOfficeLng = 106.957556;
+  static const int slaTargetDays = 2;
+  static const int guestReportHours = 24;
+
+  static const List<(String, String, String)> teamMembers = [
+    ('Moch Riezky Dwi Kuswanto', '152024133', 'Pengembang'),
+    ('Nama Anggota 2', '000000000', 'Anggota Tim (dummy)'),
+  ];
 }

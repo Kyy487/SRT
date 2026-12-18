@@ -6,6 +6,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/ui_basics.dart';
 import '../../core/widgets/ui_chrome.dart';
 import '../../core/widgets/ui_forms.dart';
+import '../common/about_screen.dart';
 import 'complaints_screens.dart';
 import 'family_screen.dart';
 import 'guests_screens.dart';
@@ -41,6 +42,8 @@ class ProfileScreen extends StatelessWidget {
           ListRowTile(icon: Icons.person_add_alt_outlined, title: 'Lapor tamu', subtitle: 'Riwayat laporan tamu', showChevron: true, onTap: () => push<void>(context, const GuestsScreen())),
           const SizedBox(height: 10),
           ListRowTile(icon: Icons.phone_outlined, title: 'Kontak', subtitle: '${u.email} · ${u.phone}'),
+          const SizedBox(height: 10),
+          ListRowTile(icon: Icons.info_outline, title: 'Tentang Aplikasi', subtitle: 'Versi, tim, dan URL API publik', showChevron: true, onTap: () => push<void>(context, const AboutScreen())),
           const SizedBox(height: 16),
           SrtButton(
             label: 'Keluar',

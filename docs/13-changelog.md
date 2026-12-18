@@ -1,4 +1,35 @@
-# 13 - Changelog
+﻿# 13 - Changelog
+
+## 2026-12-18 - Implementasi Evaluasi 3 (API Publik BMKG + Tentang Aplikasi)
+- Integrasi API publik BMKG (Gunungmasigit dm4=32.17.07.2008): service/parser defensif + cache 10 menit (mobile/lib/data/public_weather_service.dart) dan kartu cuaca di Beranda/Info warga (mobile/lib/core/widgets/public_weather_card.dart).
+- Tambah layar Tentang Aplikasi (warga/pengurus) yang menampilkan versi, tim, URL endpoint API publik (wajib), sumber, status/terakhir muat, dan info teknis; menu ditambah di Profil/Akun Pengurus.
+- Konstanta/data demo diperbarui: koordinat acuan -6.786306,106.957556, tim (Moch Riezky Dwi Kuswanto 152024133 + 1 dummy), config .env/.env.example/config/srt.php/mobile/lib/core/config.dart.
+- Verifikasi: lutter analyze 1 info (non-blocking), lutter test 13 passed. Tidak ada perubahan skema/route backend.
+
+
+## 2026-12-18 - Rencana Evaluasi 3 (API Publik + Tentang Aplikasi)
+- Tambah dokumen docs/21-evaluasi3-api-publik.md: rencana implementasi Evaluasi 3/SubCPMK 4 (API publik BMKG, layar Tentang Aplikasi wajib menampilkan URL endpoint, widget cuaca, fallback CORS/proxy, test plan, dan DoD).
+
+
+## 2026-12-18 - Implementasi Evaluasi 2 (Perhitungan Matematis Mobile)
+- Tambah util hitung mobile/lib/core/calc.dart + unit test mobile/test/calc_test.dart (sisa/validasi bayar, tunggakan, collection rate, usia, countdown jatuh tempo, durasi/SLA, durasi tamu >24 jam, jarak Haversine, rasio).
+- Tampilkan hasil hitung di UI mobile: Beranda/Iuran (tunggakan, sisa, countdown, progres), form bayar (batas nominal), Keluarga (ringkasan usia/jiwa), Surat/Pengaduan (durasi/SLA), Tamu (durasi + badge >24 jam), Pengaduan (jarak GPS ke Balai RT), Dashboard/Analitik pengurus (collection rate, sisa, jiwa/KK, % bansos).
+- Verifikasi: lutter analyze 0 issue; lutter test 12 passed.
+
+
+## 2026-12-18 - Rencana Evaluasi 2 (Perhitungan Matematis)
+- Tambah dokumen docs/20-evaluasi2-perhitungan-matematis.md: rencana implementasi Evaluasi 2/SubCPMK 3 (tanpa API publik). Berisi 10 perhitungan matematis yang akan ditampilkan di UI, rumus, sumber field API existing, mapping layar, file target, aturan UI, test plan, dan urutan eksekusi.
+
+
+## 2026-12-18 - Kesiapan Endpoint untuk Redesign Mobile
+- Tambah dokumen docs/19-endpoint-readiness.md: daftar endpoint /api/v1 yang dipakai redesign, kebutuhan API publik (BMKG) + URL yang wajib tampil di layar Tentang, konstanta/config yang harus disiapkan, gap kontrak field yang perlu dicek, template dokumentasi perubahan endpoint, dan checklist uji.
+- Persiapan endpoint/config (non-breaking): GET /api/v1/meta mengembalikan pp/public_api/geo/sla; tambah config/env (config/srt.php, .env.example), konstanta mobile (mobile/lib/core/config.dart), parsing Meta mobile, import fix DuesPayment di DuesController, dan regression test API meta lulus.
+
+
+## 2026-12-18 - Rancangan Redesign Mobile + Roadmap 1 Minggu
+- Tambah dokumen docs/18-redesign-mobile-roadmap.md: brief redesign mobile (warga/pengurus), inventaris 31 layar, mapping 10 perhitungan matematis untuk kepatuhan SubCPMK 3, dan rencana integrasi API publik + layar Tentang untuk SubCPMK 4.
+- Dokumen mencakup roadmap 7 hari (H1-H7), timeline eksekusi, backlog P1/P2, checklist kepatuhan submit, risiko, dan DoD.
+
 
 ## 2026-12-14 - Sinkronisasi Kontrak API Mobile
 - Perbaikan kontrak `/api/v1/admin/queue`: `type/counts` diselaraskan ke key mobile (`verifikasi/surat/pengaduan/iuran`) agar antrean pengurus tampil dan bisa dibuka.
@@ -15,18 +46,18 @@
 - API mobile /api/v1 diimplementasikan (Sanctum token): auth/login-register-me-logout, meta, verification, dashboard/family/letters/complaints/guests/dues/announcements/events, admin queue/dashboard/detail+aksi, endpoint file privat; test API ditambah dan suite penuh 95 lulus.
 - Upload gambar dinormalisasi server-side: foto resize/kompres ke JPEG (max 1600px, q82), HEIC/HEIF ditolak dengan pesan jelas; PDF tetap disimpan apa adanya.
 
-## 2026-12-09 ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â v1.0 Rancangan dikunci
+## 2026-12-09 ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â v1.0 Rancangan dikunci
 - Tambah verifikasi identitas akun (NIK + foto KK/KTP, gate `verified`).
 - Hapus peran jabatan `bendahara`.
 - Arsitektur final: Laravel Blade + MySQL, auth sesi.
 - Kontrak HTTP/API + Kontrak AI.
 
-## 2026-12-09 ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â v1.1 Amandemen verifikasi
+## 2026-12-09 ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â v1.1 Amandemen verifikasi
 - Verifikasi boleh oleh anggota KK mana pun yang dewasa (>=17 th / menikah).
 - Approve membuat `family_members` dari data verifikasi (bukan menimpa kepala_keluarga).
 - Register tidak lagi mengumpulkan identitas diri (pindah ke verifikasi).
 
-## 2026-12-09 ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â v1.2 Payload pending + member_id + login
+## 2026-12-09 ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â v1.2 Payload pending + member_id + login
 - Pending verifikasi disimpan di `data_update_requests.payload_json` (`change_type=verifikasi`).
 - `users.member_id` (UNIQUE, NULLABLE) ditautkan saat approve dalam 1 DB transaction.
 - `families(1)-N users` dipertahankan; 1 akun/KK ditegakkan di FormRequest/Service.
@@ -35,12 +66,12 @@
 - Derivatif G dikonfirmasi: `ChangeType=verifikasi`, path foto di `payload_json`,
   apply transaksional saat approve (pindah -> `is_alive=false`), tolak register bila `no_kk` ada.
 
-## 2026-12-09 ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â Implementasi Fase 1
+## 2026-12-09 ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â Implementasi Fase 1
 - Scaffold Laravel 12 + Breeze + paket (dompdf, qrcode).
 - Migrasi 8 tabel, enum, model, service, policy, controller, view.
 - Seeder demo, test, pint.
 
-## 2026-12-09 ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â Implementasi Fase 1 (selesai)
+## 2026-12-09 ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â Implementasi Fase 1 (selesai)
 - Auth: login dua mode (email/KK+NIK), redirect berbasis status verifikasi & peran,
   register KK + anti-duplikat `no_kk`, alur `/verifikasi` (submit + approve/reject).
 - FormRequest: verifikasi, perubahan data (bayi vs anggota), surat, agenda, pengumuman.
@@ -92,7 +123,7 @@
   `selesai|dibatalkan`, dan mengekspor CSV.
 - Tambah `GuestReportService` (transaksi + `lockForUpdate`), `GuestReportExportService`,
   `GuestReportPolicy`, FormRequest, controller warga/admin, route, navigasi, dan view.
-- Dashboard warga/pengurus menampilkan kartu ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œTamu Hari IniÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â; badge status diperluas.
+- Dashboard warga/pengurus menampilkan kartu ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“Tamu Hari IniÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â; badge status diperluas.
 - Data demo: laporan tamu hari ini, besok, dan dibatalkan; dokumentasi `00-06`, `09`, `11`,
   `13`, `14`, `15`, `16`, README, dan ADR-15 diperbarui.
 - Tes: +11 feature test (`GuestReportFlowTest`); `php artisan test` 66 lulus
@@ -118,7 +149,7 @@
 - Lock `users` saat submit dan lock `families` saat approve; tolak NIK pending, NIK
   lintas KK, anggota yang sudah punya akun, dan kepala keluarga ganda.
 - Tampilkan jumlah akun per KK di kependudukan dan detail verifikasi; perbarui copy
-  register/login menjadi ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œDaftar / Gabung KKÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â.
+  register/login menjadi ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“Daftar / Gabung KKÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â.
 - Tanpa tabel/kolom baru. Dokumen `00-06`, `09`, `11`, `13`, `14`, `16`, README,
   dan ADR-17 diperbarui.
 - Tes: +8 feature test; `php artisan test` 78 lulus (272 assertions), `pint` bersih,
@@ -191,3 +222,10 @@ pm install/
 pm uninstall.
 - Hapus referensi font Figtree dari 	ailwind.config.js (tanpa webfont dimuat; fallback system sans).
 - Build: JS 58.27 kB (gzip 20.86 kB), CSS 50.19 kB (gzip 8.84 kB).
+
+
+
+
+
+
+

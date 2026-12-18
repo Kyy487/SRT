@@ -13,7 +13,7 @@ Route::prefix('v1')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/auth/logout', [Api\AuthController::class, 'logout']);
         Route::get('/me', [Api\AuthController::class, 'me']);
-        Route::get('/meta', [Api\MetaController::class]);
+        Route::get('/meta', Api\MetaController::class);
 
         Route::get('/verification', [Api\VerificationController::class, 'show']);
         Route::post('/verification', [Api\VerificationController::class, 'store']);

@@ -103,6 +103,26 @@ class MobileApiTest extends TestCase
             ]);
     }
 
+    public function test_meta_returns_public_api_and_calc_constants(): void
+    {
+        $user = User::factory()->create(['verification_status' => VerificationStatus::Pending]);
+        Sanctum::actingAs($user);
+
+        $this->getJson('/api/v1/meta')
+            ->assertOk()
+            ->assertJsonPath('public_api.name', config('srt.public_api.weather_name'))
+            ->assertJsonPath('public_api.url', config('srt.public_api.weather_url'))
+            ->assertJsonPath('sla.target_days', (int) config('srt.sla.target_days'))
+            ->assertJsonStructure([
+                'letter_types',
+                'complaint_categories',
+                'app' => ['name', 'rt', 'rw'],
+                'public_api' => ['name', 'url', 'source'],
+                'geo' => ['rt_office_lat', 'rt_office_lng'],
+                'sla' => ['target_days', 'guest_report_hours'],
+            ]);
+    }
+
     public function test_admin_payment_detail_matches_mobile_contract(): void
     {
         Storage::fake('local');

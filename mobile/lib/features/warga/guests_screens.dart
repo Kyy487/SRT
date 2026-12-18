@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/calc.dart';
 import '../../core/format.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/tokens.dart';
@@ -54,6 +55,8 @@ class _GuestsScreenState extends State<GuestsScreen> with Loader<GuestsScreen, L
               KvRow('Keperluan', g.purpose),
               KvRow('Datang', tglJam(g.visitAt)),
               if (g.leaveAt != null) KvRow('Pulang', tglJam(g.leaveAt)),
+              KvRow('Durasi menginap', Calc.durationLabel(Calc.durationBetween(g.visitAt, g.leaveAt ?? DateTime.now()))),
+              KvRow('Wajib lapor (>24 jam)', Calc.guestMustReport(g.visitAt, g.leaveAt, 24) ? 'Ya (lebih dari 24 jam)' : 'Belum melewati 24 jam'),
               KvRow('No. WhatsApp', g.phone),
               KvRow('Asal', g.address),
               if (g.plate != null && g.plate!.isNotEmpty) KvRow('Plat kendaraan', g.plate!),
@@ -91,15 +94,17 @@ class _GuestsScreenState extends State<GuestsScreen> with Loader<GuestsScreen, L
           builder: (context, list) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const InfoBanner('Tamu yang menginap wajib dilaporkan ke pengurus RT.', icon: Icons.shield_outlined),
+              const InfoBanner('Hitung durasi: pulang - datang. Jika > 24 jam, tamu wajib dilaporkan ke pengurus RT.', icon: Icons.shield_outlined),
               const SizedBox(height: 12),
               if (list.isEmpty) const EmptyState('Belum ada laporan tamu', icon: Icons.person_add_alt_outlined),
               for (final g in list) ...[
                 ListRowTile(
                   icon: Icons.person_outline,
                   title: g.name,
-                  subtitle: '${g.count} tamu · ${tglJam(g.visitAt)}',
-                  trailing: StatusBadge.status(g.statusLabel, g.status),
+                                    subtitle: '${g.count} tamu • ${tglJam(g.visitAt)} • ${Calc.durationLabel(Calc.durationBetween(g.visitAt, g.leaveAt ?? DateTime.now()))}',
+                  trailing: Calc.guestMustReport(g.visitAt, g.leaveAt, 24)
+                      ? const StatusBadge('>24 jam', BadgeKind.warning)
+                      : StatusBadge.status(g.statusLabel, g.status),
                   onTap: () => _detail(g),
                 ),
                 const SizedBox(height: 10),
