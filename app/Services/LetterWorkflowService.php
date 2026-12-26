@@ -19,55 +19,64 @@ class LetterWorkflowService
 
     public function process(LetterRequest $letter, User $actor): LetterRequest
     {
-        $this->guard($letter);
+        return DB::transaction(function () use ($letter, $actor) {
+            $locked = LetterRequest::whereKey($letter->id)->lockForUpdate()->firstOrFail();
+            $this->guard($locked);
 
-        $letter->update(['status' => LetterStatus::Diproses]);
+            $locked->update(['status' => LetterStatus::Diproses]);
 
-        $this->logger->log($actor, 'letter.process', $letter, 'Surat ditandai diproses.');
+            $this->logger->log($actor, 'letter.process', $locked, 'Surat ditandai diproses.');
 
-        return $letter;
+            return $locked->fresh();
+        });
     }
 
     public function approve(LetterRequest $letter, User $actor): LetterRequest
     {
-        $this->guard($letter);
+        $locked = DB::transaction(function () use ($letter, $actor) {
+            $locked = LetterRequest::whereKey($letter->id)->lockForUpdate()->firstOrFail();
+            $this->guard($locked);
 
-        DB::transaction(function () use ($letter, $actor) {
-            $letter->update([
+            $locked->update([
                 'status' => LetterStatus::Selesai,
-                'letter_number' => $this->numbers->next($letter->letter_type),
+                'letter_number' => $this->numbers->next($locked->letter_type),
                 'qr_token' => Str::random(40),
                 'approved_by' => $actor->id,
                 'approved_at' => now(),
                 'rejection_reason' => null,
             ]);
 
-            $this->logger->log($actor, 'letter.approve', $letter, 'Surat diterbitkan.', [
-                'letter_number' => $letter->letter_number,
+            $this->logger->log($actor, 'letter.approve', $locked, 'Surat diterbitkan.', [
+                'letter_number' => $locked->letter_number,
             ]);
+
+            return $locked->fresh();
         });
 
-        $path = $this->pdf->generate($letter->fresh());
-        $letter->update(['generated_pdf_path' => $path]);
+        $path = $this->pdf->generate($locked);
+        $locked->update(['generated_pdf_path' => $path]);
 
-        return $letter->fresh();
+        return $locked->fresh();
     }
 
     public function reject(LetterRequest $letter, User $actor, string $reason): LetterRequest
     {
-        $this->guard($letter);
+        return DB::transaction(function () use ($letter, $actor, $reason) {
+            $locked = LetterRequest::whereKey($letter->id)->lockForUpdate()->firstOrFail();
+            $this->guard($locked);
 
-        $letter->update([
-            'status' => LetterStatus::Ditolak,
-            'rejection_reason' => $reason,
-            'approved_by' => $actor->id,
-        ]);
+            $locked->update([
+                'status' => LetterStatus::Ditolak,
+                'rejection_reason' => $reason,
+                'approved_by' => $actor->id,
+            ]);
 
-        $this->logger->log($actor, 'letter.reject', $letter, 'Surat ditolak.', [
-            'reason' => $reason,
-        ]);
+            $this->logger->log($actor, 'letter.reject', $locked, 'Surat ditolak.', [
+                'reason' => $reason,
+            ]);
 
-        return $letter;
+            return $locked->fresh();
+        });
     }
 
     private function guard(LetterRequest $letter): void

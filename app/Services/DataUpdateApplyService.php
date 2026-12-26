@@ -19,57 +19,63 @@ class DataUpdateApplyService
 
     public function apply(DataUpdateRequest $request, User $actor): void
     {
-        if ($request->change_type === ChangeType::Verifikasi) {
-            throw ValidationException::withMessages(['request' => 'Gunakan proses verifikasi.']);
-        }
+        DB::transaction(function () use ($request, $actor) {
+            $locked = DataUpdateRequest::whereKey($request->id)->lockForUpdate()->firstOrFail();
 
-        if ($request->status !== RequestStatus::Pending) {
-            throw ValidationException::withMessages(['request' => 'Pengajuan sudah diproses.']);
-        }
+            if ($locked->change_type === ChangeType::Verifikasi) {
+                throw ValidationException::withMessages(['request' => 'Gunakan proses verifikasi.']);
+            }
 
-        $payload = $request->payload ?? [];
+            if ($locked->status !== RequestStatus::Pending) {
+                throw ValidationException::withMessages(['request' => 'Pengajuan sudah diproses.']);
+            }
 
-        DB::transaction(function () use ($request, $actor, $payload) {
-            match ($request->change_type) {
-                ChangeType::Kelahiran => $this->applyBirth($request, $payload),
-                ChangeType::Kematian, ChangeType::Pindah => $this->markNotAlive($request, $payload),
-                ChangeType::UbahData => $this->applyChange($request, $payload),
+            $payload = $locked->payload ?? [];
+
+            match ($locked->change_type) {
+                ChangeType::Kelahiran => $this->applyBirth($locked, $payload),
+                ChangeType::Kematian, ChangeType::Pindah => $this->markNotAlive($locked, $payload),
+                ChangeType::UbahData => $this->applyChange($locked, $payload),
                 default => null,
             };
 
-            $request->update([
+            $locked->update([
                 'status' => RequestStatus::Approved,
                 'verified_by' => $actor->id,
             ]);
 
-            $this->logger->log($actor, 'data_update.apply', $request, 'Perubahan data disetujui.', [
-                'change_type' => $request->change_type->value,
-                'family_id' => $request->family_id,
+            $this->logger->log($actor, 'data_update.apply', $locked, 'Perubahan data disetujui.', [
+                'change_type' => $locked->change_type->value,
+                'family_id' => $locked->family_id,
             ]);
         });
     }
 
     public function reject(DataUpdateRequest $request, User $actor, string $notes): void
     {
-        if ($request->change_type === ChangeType::Verifikasi) {
-            throw ValidationException::withMessages(['request' => 'Gunakan proses verifikasi.']);
-        }
+        DB::transaction(function () use ($request, $actor, $notes) {
+            $locked = DataUpdateRequest::whereKey($request->id)->lockForUpdate()->firstOrFail();
 
-        if ($request->status !== RequestStatus::Pending) {
-            throw ValidationException::withMessages(['request' => 'Pengajuan sudah diproses.']);
-        }
+            if ($locked->change_type === ChangeType::Verifikasi) {
+                throw ValidationException::withMessages(['request' => 'Gunakan proses verifikasi.']);
+            }
 
-        $request->update([
-            'status' => RequestStatus::Rejected,
-            'verified_by' => $actor->id,
-            'admin_notes' => $notes,
-        ]);
+            if ($locked->status !== RequestStatus::Pending) {
+                throw ValidationException::withMessages(['request' => 'Pengajuan sudah diproses.']);
+            }
 
-        $this->logger->log($actor, 'data_update.reject', $request, 'Perubahan data ditolak.', [
-            'change_type' => $request->change_type->value,
-            'family_id' => $request->family_id,
-            'notes' => $notes,
-        ]);
+            $locked->update([
+                'status' => RequestStatus::Rejected,
+                'verified_by' => $actor->id,
+                'admin_notes' => $notes,
+            ]);
+
+            $this->logger->log($actor, 'data_update.reject', $locked, 'Perubahan data ditolak.', [
+                'change_type' => $locked->change_type->value,
+                'family_id' => $locked->family_id,
+                'notes' => $notes,
+            ]);
+        });
     }
 
     private function applyBirth(DataUpdateRequest $request, array $payload): void

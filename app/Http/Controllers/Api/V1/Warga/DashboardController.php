@@ -19,10 +19,11 @@ class DashboardController extends ApiController
 {
     public function __invoke(Request $request): JsonResponse
     {
-        $user = $request->user()->load('family.members');
+        $user = $request->user()->load(['family.members' => fn ($query) => $query->where('is_alive', true)]);
 
         $nextBill = DuesBill::where('family_id', $user->family_id)
             ->where('status', '!=', DuesBillStatus::Lunas)
+            ->with(['pendingPayment', 'family'])
             ->orderBy('due_date')
             ->orderByDesc('id')
             ->first();
@@ -46,8 +47,8 @@ class DashboardController extends ApiController
             ->where('status', GuestReportStatus::Dilaporkan)
             ->count();
 
-        $recentLetters = $user->letterRequests()->latest()->take(5)->get();
-        $announcements = Announcement::published()->latest('published_at')->take(3)->get();
+        $recentLetters = $user->letterRequests()->with(['member', 'user.family'])->latest()->take(5)->get();
+        $announcements = Announcement::published()->with('author')->latest('published_at')->take(3)->get();
         $events = Event::where('end_time', '>=', now())->orderBy('start_time')->take(5)->get();
 
         return $this->ok([

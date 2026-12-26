@@ -7,30 +7,12 @@ use App\Models\LetterRequest;
 use App\Models\User;
 use App\Services\LetterWorkflowService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class LetterFlowTest extends TestCase
 {
     use RefreshDatabase;
-
-    public function test_warga_can_submit_letter_request(): void
-    {
-        Storage::fake('local');
-        $user = User::factory()->create();
-
-        $response = $this->actingAs($user)->post('/surat', [
-            'letter_type' => 'domisili',
-            'purpose_description' => 'Membuka rekening bank.',
-            'attachment' => UploadedFile::fake()->create('lampiran.pdf', 100, 'application/pdf'),
-        ]);
-
-        $letter = LetterRequest::firstOrFail();
-        $response->assertRedirect(route('surat.show', $letter));
-        $this->assertSame(LetterStatus::MenungguVerifikasi, $letter->status);
-        Storage::disk('local')->assertExists($letter->attachment_path);
-    }
 
     public function test_approval_issues_number_pdf_and_qr_and_public_verify_works(): void
     {
@@ -55,7 +37,11 @@ class LetterFlowTest extends TestCase
         $this->assertNotNull($letter->generated_pdf_path);
         Storage::disk('local')->assertExists($letter->generated_pdf_path);
 
-        $this->get(route('verify.letter', $letter->qr_token))->assertOk()->assertSee($letter->letter_number);
+        $this->get(route('verify.letter', $letter->qr_token))
+            ->assertOk()
+            ->assertSee($letter->letter_number)
+            ->assertDontSee('@vite')
+            ->assertDontSee('build/assets');
 
         $this->getJson(route('api.verify', $letter->qr_token))
             ->assertOk()

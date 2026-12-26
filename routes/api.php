@@ -10,20 +10,21 @@ Route::prefix('v1')->group(function () {
     Route::post('/auth/login', [Api\AuthController::class, 'login'])->middleware('throttle:10,1');
     Route::post('/auth/register', [Api\AuthController::class, 'register'])->middleware('throttle:10,1');
 
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('/auth/logout', [Api\AuthController::class, 'logout']);
         Route::get('/me', [Api\AuthController::class, 'me']);
         Route::get('/meta', Api\MetaController::class);
 
         Route::get('/verification', [Api\VerificationController::class, 'show']);
-        Route::post('/verification', [Api\VerificationController::class, 'store']);
+        Route::post('/verification', [Api\VerificationController::class, 'store'])->middleware('throttle:20,1');
 
         Route::middleware('verified')->group(function () {
             Route::get('/dashboard', Api\Warga\DashboardController::class);
             Route::get('/family', [Api\Warga\FamilyController::class, 'show']);
+            Route::get('/data-updates/{perubahan}/document', [Api\Warga\DataUpdateController::class, 'document']);
 
             Route::get('/letters', [Api\Warga\LetterController::class, 'index']);
-            Route::post('/letters', [Api\Warga\LetterController::class, 'store']);
+            Route::post('/letters', [Api\Warga\LetterController::class, 'store'])->middleware('throttle:20,1');
             Route::get('/letters/{surat}', [Api\Warga\LetterController::class, 'show']);
             Route::get('/letters/{surat}/pdf', [Api\Warga\LetterController::class, 'download']);
             Route::get('/letters/{surat}/attachment', [Api\Warga\LetterController::class, 'attachment']);
@@ -53,6 +54,8 @@ Route::prefix('v1')->group(function () {
                 Route::post('/verifications/{verification}/approve', [Api\Admin\VerificationController::class, 'approve']);
                 Route::post('/verifications/{verification}/reject', [Api\Admin\VerificationController::class, 'reject']);
                 Route::get('/verifications/{verification}/file/{type}', [Api\Admin\VerificationController::class, 'file'])->whereIn('type', ['kk', 'ktp']);
+
+                Route::get('/data-updates/{perubahan}/document', [Api\Admin\DataUpdateController::class, 'document']);
 
                 Route::get('/letters/{surat}', [Api\Admin\LetterController::class, 'show']);
                 Route::post('/letters/{surat}/process', [Api\Admin\LetterController::class, 'process']);

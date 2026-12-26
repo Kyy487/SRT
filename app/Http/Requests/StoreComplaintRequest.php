@@ -19,7 +19,7 @@ class StoreComplaintRequest extends FormRequest
             'category' => ['required', Rule::enum(ComplaintCategory::class)],
             'title' => ['required', 'string', 'max:150'],
             'description' => ['required', 'string', 'max:2000'],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,heic,heif', 'max:5120'],
+            'photo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,heic,heif', 'max:5120'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'location_text' => ['nullable', 'string', 'max:150'],

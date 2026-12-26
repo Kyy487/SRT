@@ -13,15 +13,22 @@ use App\Models\DataUpdateRequest;
 use App\Models\DuesPayment;
 use App\Models\LetterRequest;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class QueueController extends ApiController
 {
-    public function __invoke(): JsonResponse
+    public function __invoke(Request $request): JsonResponse
     {
-        $verifications = DataUpdateRequest::with('requester.family')
+        $limit = max(1, min((int) $request->integer('limit', 50), 100));
+
+        $verificationsQuery = DataUpdateRequest::query()
             ->where('change_type', ChangeType::Verifikasi)
-            ->where('status', RequestStatus::Pending)
+            ->where('status', RequestStatus::Pending);
+        $verificationsCount = (clone $verificationsQuery)->count();
+        $verifications = $verificationsQuery
+            ->with('requester.family')
             ->latest()
+            ->limit($limit)
             ->get()
             ->map(fn (DataUpdateRequest $item) => [
                 'type' => 'verifikasi',
@@ -31,9 +38,13 @@ class QueueController extends ApiController
                 'created_at' => optional($item->created_at)->toIso8601String(),
             ]);
 
-        $letters = LetterRequest::with('user')
-            ->whereIn('status', [LetterStatus::MenungguVerifikasi, LetterStatus::Diproses])
+        $lettersQuery = LetterRequest::query()
+            ->whereIn('status', [LetterStatus::MenungguVerifikasi, LetterStatus::Diproses]);
+        $lettersCount = (clone $lettersQuery)->count();
+        $letters = $lettersQuery
+            ->with('user')
             ->latest()
+            ->limit($limit)
             ->get()
             ->map(fn (LetterRequest $item) => [
                 'type' => 'surat',
@@ -43,9 +54,13 @@ class QueueController extends ApiController
                 'created_at' => optional($item->created_at)->toIso8601String(),
             ]);
 
-        $complaints = Complaint::with('reporter')
-            ->whereIn('status', [ComplaintStatus::Baru, ComplaintStatus::Diproses])
+        $complaintsQuery = Complaint::query()
+            ->whereIn('status', [ComplaintStatus::Baru, ComplaintStatus::Diproses]);
+        $complaintsCount = (clone $complaintsQuery)->count();
+        $complaints = $complaintsQuery
+            ->with('reporter')
             ->latest()
+            ->limit($limit)
             ->get()
             ->map(fn (Complaint $item) => [
                 'type' => 'pengaduan',
@@ -55,9 +70,13 @@ class QueueController extends ApiController
                 'created_at' => optional($item->created_at)->toIso8601String(),
             ]);
 
-        $payments = DuesPayment::with('bill.family')
-            ->where('status', DuesPaymentStatus::Pending)
+        $paymentsQuery = DuesPayment::query()
+            ->where('status', DuesPaymentStatus::Pending);
+        $paymentsCount = (clone $paymentsQuery)->count();
+        $payments = $paymentsQuery
+            ->with('bill.family')
             ->latest()
+            ->limit($limit)
             ->get()
             ->map(fn (DuesPayment $item) => [
                 'type' => 'iuran',
@@ -72,14 +91,15 @@ class QueueController extends ApiController
             ->concat($complaints)
             ->concat($payments)
             ->sortByDesc('created_at')
+            ->take($limit)
             ->values();
 
         return $this->ok([
             'counts' => [
-                'verifikasi' => $verifications->count(),
-                'surat' => $letters->count(),
-                'pengaduan' => $complaints->count(),
-                'iuran' => $payments->count(),
+                'verifikasi' => $verificationsCount,
+                'surat' => $lettersCount,
+                'pengaduan' => $complaintsCount,
+                'iuran' => $paymentsCount,
             ],
             'data' => $data,
         ]);

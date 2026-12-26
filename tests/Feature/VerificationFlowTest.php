@@ -11,8 +11,6 @@ use App\Models\FamilyMember;
 use App\Models\User;
 use App\Services\VerificationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
@@ -46,50 +44,20 @@ class VerificationFlowTest extends TestCase
         ]);
     }
 
-    public function test_unverified_user_is_blocked_from_dashboard(): void
-    {
-        $user = User::factory()->unverified()->create();
-
-        $this->actingAs($user)->get('/dashboard')->assertRedirect(route('verifikasi.show'));
-    }
-
-    public function test_user_can_submit_verification(): void
-    {
-        Storage::fake('local');
-        $user = User::factory()->unverified()->create();
-
-        $response = $this->actingAs($user)->post('/verifikasi', [
-            'ktp_nik' => '3273010101010123',
-            'ktp_gender' => 'L',
-            'ktp_birth_date' => '1990-05-01',
-            'ktp_relationship' => 'kepala_keluarga',
-            'kk_photo' => UploadedFile::fake()->image('kk.jpg'),
-            'ktp_photo' => UploadedFile::fake()->image('ktp.jpg'),
-        ]);
-
-        $response->assertRedirect(route('verifikasi.show'));
-        $this->assertDatabaseHas('data_update_requests', [
-            'requested_by' => $user->id,
-            'change_type' => 'verifikasi',
-            'status' => 'pending',
-        ]);
-        $this->assertSame(VerificationStatus::Pending, $user->fresh()->verification_status);
-    }
-
     public function test_pengurus_approval_creates_family_member_and_approves_user(): void
     {
-        Storage::fake('local');
         $user = User::factory()->unverified()->create();
         $pengurus = User::factory()->pengurus()->create();
 
-        $this->actingAs($user)->post('/verifikasi', [
-            'ktp_nik' => '3273010101010123',
-            'ktp_gender' => 'P',
-            'ktp_birth_date' => '1990-05-01',
-            'ktp_relationship' => 'istri',
-            'kk_photo' => UploadedFile::fake()->image('kk.jpg'),
-            'ktp_photo' => UploadedFile::fake()->image('ktp.jpg'),
-        ]);
+        app(VerificationService::class)->submit(
+            $user,
+            $this->verificationData('3273010101010123', [
+                'ktp_gender' => 'P',
+                'ktp_relationship' => 'istri',
+            ]),
+            'verifications/kk.jpg',
+            'verifications/ktp.jpg',
+        );
 
         $request = DataUpdateRequest::where('requested_by', $user->id)->firstOrFail();
 

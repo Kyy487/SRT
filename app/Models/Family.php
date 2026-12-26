@@ -20,10 +20,17 @@ class Family extends Model
         'is_bansos_recipient',
     ];
 
+    protected $hidden = [
+        'no_kk',
+        'no_kk_hash',
+        'no_kk_encrypted',
+    ];
+
     protected function casts(): array
     {
         return [
             'occupancy_status' => OccupancyStatus::class,
+            'is_bansos_recipient' => 'boolean',
         ];
     }
 
@@ -40,7 +47,15 @@ class Family extends Model
     protected static function booted(): void
     {
         static::saving(function (self $family): void {
+            if (! $family->isDirty('no_kk') && ! ($family->no_kk !== null && blank($family->no_kk_hash))) {
+                return;
+            }
+
             $normalized = IdentityNumber::normalize($family->no_kk);
+
+            if ($normalized === null) {
+                return;
+            }
 
             $family->no_kk = $normalized;
             $family->no_kk_hash = IdentityNumber::hash($normalized);

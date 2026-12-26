@@ -25,6 +25,12 @@ class FamilyMember extends Model
         'is_alive',
     ];
 
+    protected $hidden = [
+        'nik',
+        'nik_hash',
+        'nik_encrypted',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -48,7 +54,15 @@ class FamilyMember extends Model
     protected static function booted(): void
     {
         static::saving(function (self $member): void {
+            if (! $member->isDirty('nik') && ! ($member->nik !== null && blank($member->nik_hash))) {
+                return;
+            }
+
             $normalized = IdentityNumber::normalize($member->nik);
+
+            if ($normalized === null) {
+                return;
+            }
 
             $member->nik = $normalized;
             $member->nik_hash = IdentityNumber::hash($normalized);

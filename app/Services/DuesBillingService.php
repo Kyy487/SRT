@@ -47,13 +47,12 @@ class DuesBillingService
             $existing = DuesBill::query()
                 ->whereIn('family_id', $familyIds)
                 ->where('type', $type)
-                ->where('frequency', $frequency)
                 ->where('period_start', '<=', $endDate)
                 ->where('period_end', '>=', $startDate)
-                ->get(['family_id', 'period_start', 'period_end']);
+                ->get(['family_id', 'frequency', 'period_start', 'period_end']);
 
             $exactStarts = $existing
-                ->filter(fn (DuesBill $bill) => $bill->period_start->toDateString() === $startDate)
+                ->filter(fn (DuesBill $bill) => $bill->frequency === $frequency && $bill->period_start->toDateString() === $startDate)
                 ->pluck('family_id')
                 ->flip();
             $overlapping = $existing->pluck('family_id')->flip();

@@ -7,10 +7,10 @@ Digitalisasi administrasi tingkat RT: kependudukan (KK digital), surat pengantar
 digital (PDF + QR), pengaduan warga, iuran, lapor tamu, serta kalender kegiatan & pengumuman.
 
 ## Stack
-- PHP 8.4, Laravel 12
-- Blade + Breeze (auth) + Tailwind
-- Alpine.js (interaksi ringan via Vite)
-- MySQL 8
+- PHP 8.4, Laravel 12 (API-only `/api/v1` + Laravel Sanctum token auth)
+- Klien utama: aplikasi mobile Flutter (`mobile/`)
+- Blade minimal hanya untuk render PDF surat (DomPDF) dan halaman publik verifikasi QR (`/verify/{token}`)
+- MySQL 8 (SQLite `:memory:` untuk testing)
 
 ## Ruang Lingkup MVP (Fase 1)
 - Autentikasi + RBAC (2 peran: `warga`, `pengurus`).
@@ -67,8 +67,8 @@ digital (PDF + QR), pengaduan warga, iuran, lapor tamu, serta kalender kegiatan 
 
 ## Di Luar Cakupan (Fase Lanjutan)
 - UMKM.
-- Enkripsi AES data sensitif, cache data offline, push FCM/APNs.
-- REST API/JWT terpisah.
+- Antarmuka Web UI penuh (telah dibersihkan; backend kini berfokus sebagai Laravel REST API `/api/v1` untuk aplikasi mobile, dengan 1 halaman publik verifikasi QR dan template PDF surat).
+- Cache data offline sensitif, push FCM/APNs.
 
 ## Prinsip
 - 2 peran; `jabatan`: `ketua_rt` | `sekretaris` (tanpa bendahara).

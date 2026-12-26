@@ -13,7 +13,7 @@ class EnsureRole
         $user = $request->user();
 
         if (! $user || $user->role->value !== $role) {
-            if ($request->expectsJson()) {
+            if ($request->is('api/*') || $request->expectsJson()) {
                 return response()->json(['message' => 'Akses ditolak.'], 403);
             }
 

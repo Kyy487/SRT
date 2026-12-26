@@ -8,7 +8,7 @@ use Illuminate\Validation\ValidationException;
 
 class ImageUploadService
 {
-    public function storeImage(UploadedFile $file, string $directory, string $disk = 'local', int $maxWidth = 1600, int $quality = 82, string $field = 'file'): string
+    public function storeImage(UploadedFile $file, string $directory, string $disk = 'local', int $maxDimension = 1600, int $quality = 82, string $field = 'file'): string
     {
         $mime = strtolower((string) $file->getMimeType());
         $extension = strtolower((string) $file->getClientOriginalExtension());
@@ -19,18 +19,27 @@ class ImageUploadService
             ]);
         }
 
-        $source = $this->createImage($file->getRealPath(), $mime, $extension);
+        if (! extension_loaded('gd')) {
+            return $file->store($directory, $disk);
+        }
+
+        $realPath = $file->getRealPath();
+        $source = $this->createImage($realPath, $mime, $extension);
         if (! $source) {
             return $file->store($directory, $disk);
         }
+
+        $source = $this->fixExifOrientation($source, $realPath, $mime, $extension);
 
         $width = imagesx($source);
         $height = imagesy($source);
         $target = $source;
 
-        if ($width > $maxWidth) {
-            $newWidth = $maxWidth;
-            $newHeight = (int) round(($height / $width) * $newWidth);
+        $longest = max($width, $height);
+        if ($longest > $maxDimension) {
+            $scale = $maxDimension / $longest;
+            $newWidth = max(1, (int) round($width * $scale));
+            $newHeight = max(1, (int) round($height * $scale));
             $resized = imagecreatetruecolor($newWidth, $newHeight);
             imagecopyresampled($resized, $source, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
             if ($resized !== $source) {
@@ -61,6 +70,40 @@ class ImageUploadService
         @unlink($tmpJpg);
 
         return $path;
+    }
+
+    private function fixExifOrientation($image, string $path, string $mime, string $extension)
+    {
+        if (! function_exists('exif_read_data') || ! function_exists('imagerotate')) {
+            return $image;
+        }
+
+        if (! in_array($mime, ['image/jpeg', 'image/jpg'], true) && ! in_array($extension, ['jpg', 'jpeg'], true)) {
+            return $image;
+        }
+
+        $exif = @exif_read_data($path);
+        $orientation = is_array($exif) ? ($exif['Orientation'] ?? null) : null;
+
+        $angle = match ($orientation) {
+            3 => 180,
+            6 => -90,
+            8 => 90,
+            default => null,
+        };
+
+        if ($angle === null) {
+            return $image;
+        }
+
+        $rotated = @imagerotate($image, $angle, 0);
+        if ($rotated !== false && $rotated !== $image) {
+            imagedestroy($image);
+
+            return $rotated;
+        }
+
+        return $image;
     }
 
     public function storeImageOrFile(UploadedFile $file, string $directory, string $disk = 'local', string $field = 'file'): string

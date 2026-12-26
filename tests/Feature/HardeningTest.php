@@ -17,7 +17,7 @@ class HardeningTest extends TestCase
 
     public function test_security_headers_are_present(): void
     {
-        $this->get('/login')
+        $this->get('/')
             ->assertOk()
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN')

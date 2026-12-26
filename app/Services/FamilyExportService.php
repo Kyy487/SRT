@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\CsvSanitizer;
 use Illuminate\Support\Collection;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -20,11 +21,11 @@ class FamilyExportService
             ]);
 
             foreach ($families as $family) {
-                $members = $family->members;
+                $members = $family->members->where('is_alive', true);
                 $balita = $members->filter(fn ($m) => $m->birth_date->age < 5)->count();
                 $lansia = $members->filter(fn ($m) => $m->birth_date->age >= 60)->count();
 
-                fputcsv($out, [
+                fputcsv($out, CsvSanitizer::escapeRow([
                     $family->maskedNoKk(),
                     $family->head_of_family_name,
                     $family->address_block,
@@ -33,7 +34,7 @@ class FamilyExportService
                     $members->count(),
                     $balita,
                     $lansia,
-                ]);
+                ]));
             }
 
             fclose($out);

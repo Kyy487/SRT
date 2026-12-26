@@ -9,37 +9,33 @@ use App\Models\FamilyMember;
 use App\Models\User;
 use App\Services\DataUpdateApplyService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class DataUpdateFlowTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_warga_can_submit_birth_and_pengurus_approval_creates_member(): void
+    public function test_birth_request_approval_creates_member(): void
     {
-        Storage::fake('local');
         $user = User::factory()->create();
         $pengurus = User::factory()->pengurus()->create();
 
-        $response = $this->actingAs($user)->post('/keluarga/perubahan', [
-            'change_type' => 'kelahiran',
-            'description' => 'Kelahiran anak kedua.',
-            'supporting_doc' => UploadedFile::fake()->create('akta.pdf', 100, 'application/pdf'),
-            'member' => [
-                'nik' => '3273010101010777',
-                'full_name' => 'Bayi Baru',
-                'gender' => 'P',
-                'birth_date' => now()->subMonth()->toDateString(),
-                'relationship' => 'anak',
+        $request = DataUpdateRequest::create([
+            'family_id' => $user->family_id,
+            'requested_by' => $user->id,
+            'change_type' => ChangeType::Kelahiran,
+            'payload' => [
+                'description' => 'Kelahiran anak kedua.',
+                'member' => [
+                    'nik' => '3273010101010777',
+                    'full_name' => 'Bayi Baru',
+                    'gender' => 'P',
+                    'birth_date' => now()->subMonth()->toDateString(),
+                    'relationship' => 'anak',
+                ],
             ],
+            'status' => RequestStatus::Pending,
         ]);
-
-        $response->assertRedirect(route('perubahan.index'));
-
-        $request = DataUpdateRequest::firstOrFail();
-        $this->assertSame(RequestStatus::Pending, $request->status);
 
         app(DataUpdateApplyService::class)->apply($request, $pengurus);
 

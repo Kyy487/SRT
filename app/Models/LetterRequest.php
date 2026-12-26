@@ -7,10 +7,25 @@ use App\Enums\LetterType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class LetterRequest extends Model
 {
     use HasFactory;
+
+    protected static function booted(): void
+    {
+        static::deleted(function (self $letter): void {
+            $paths = array_values(array_unique(array_filter([
+                $letter->attachment_path,
+                $letter->generated_pdf_path,
+            ])));
+
+            if ($paths !== []) {
+                Storage::disk('local')->delete($paths);
+            }
+        });
+    }
 
     protected $fillable = [
         'user_id',

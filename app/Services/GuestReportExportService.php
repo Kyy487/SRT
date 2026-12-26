@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\GuestReport;
+use App\Support\CsvSanitizer;
 use Illuminate\Support\Collection;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -33,7 +34,7 @@ class GuestReportExportService
             ]);
 
             foreach ($reports as $report) {
-                fputcsv($out, [
+                fputcsv($out, CsvSanitizer::escapeRow([
                     $report->visit_at->format('Y-m-d H:i'),
                     $report->guest_name,
                     $report->guest_count,
@@ -47,7 +48,7 @@ class GuestReportExportService
                     $report->family?->head_of_family_name ?? '',
                     $report->reporter?->name ?? '',
                     $report->notes ?? '',
-                ]);
+                ]));
             }
 
             fclose($out);

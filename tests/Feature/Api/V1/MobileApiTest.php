@@ -2,14 +2,21 @@
 
 namespace Tests\Feature\Api\V1;
 
+use App\Enums\ChangeType;
+use App\Enums\LetterStatus;
+use App\Enums\RequestStatus;
 use App\Enums\Role;
 use App\Enums\VerificationStatus;
+use App\Models\Complaint;
+use App\Models\DataUpdateRequest;
 use App\Models\DuesBill;
 use App\Models\DuesPayment;
 use App\Models\Family;
 use App\Models\FamilyMember;
 use App\Models\LetterRequest;
 use App\Models\User;
+use App\Services\LetterWorkflowService;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -111,7 +118,7 @@ class MobileApiTest extends TestCase
         $this->getJson('/api/v1/meta')
             ->assertOk()
             ->assertJsonPath('public_api.name', config('srt.public_api.weather_name'))
-            ->assertJsonPath('public_api.url', config('srt.public_api.weather_url'))
+            ->assertJsonPath('public_api.url', 'https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=32.17.07.2008')
             ->assertJsonPath('sla.target_days', (int) config('srt.sla.target_days'))
             ->assertJsonStructure([
                 'letter_types',
@@ -143,6 +150,7 @@ class MobileApiTest extends TestCase
             ->assertJsonPath('payment.amount', 50000)
             ->assertJsonPath('payment.admin_notes', 'catatan')
             ->assertJsonPath('payment.has_proof', true)
+            ->assertJsonMissingPath('payment.proof_path')
             ->assertJsonPath('payment.bill.family.head_of_family_name', 'Keluarga Tes');
     }
 
@@ -232,7 +240,7 @@ class MobileApiTest extends TestCase
 
         $response = $this->post('/api/v1/verification', [
             'ktp_nik' => '3273010101010001',
-            'ktp_gender' => 'laki_laki',
+            'ktp_gender' => 'L',
             'ktp_birth_date' => '1990-01-01',
             'ktp_relationship' => 'kepala_keluarga',
             'kk_photo' => UploadedFile::fake()->create('kk.heic', 10, 'image/heic'),
@@ -257,5 +265,239 @@ class MobileApiTest extends TestCase
         ], ['Accept' => 'application/json']);
 
         $response->assertStatus(422)->assertJsonValidationErrors(['photo']);
+    }
+
+    public function test_admin_can_fetch_verification_kk_and_ktp_files(): void
+    {
+        Storage::fake('local');
+        $admin = User::factory()->pengurus()->create();
+        $warga = User::factory()->unverified()->create();
+
+        $kkPath = UploadedFile::fake()->image('kk.jpg')->store("verifications/{$warga->id}", 'local');
+        $ktpPath = UploadedFile::fake()->image('ktp.jpg')->store("verifications/{$warga->id}", 'local');
+
+        $verification = DataUpdateRequest::create([
+            'family_id' => $warga->family_id,
+            'requested_by' => $warga->id,
+            'change_type' => ChangeType::Verifikasi,
+            'payload' => [
+                'nik' => '3273010101018888',
+                'gender' => 'L',
+                'birth_date' => '1992-03-10',
+                'relationship' => 'kepala_keluarga',
+                'kk_photo_path' => $kkPath,
+                'ktp_photo_path' => $ktpPath,
+            ],
+            'supporting_doc_path' => $kkPath,
+            'status' => RequestStatus::Pending,
+        ]);
+
+        Sanctum::actingAs($admin);
+
+        $this->get('/api/v1/admin/verifications/'.$verification->id.'/file/kk')->assertOk();
+        $this->get('/api/v1/admin/verifications/'.$verification->id.'/file/ktp')->assertOk();
+    }
+
+    public function test_api_returns_json_errors_without_accept_header(): void
+    {
+        $this->get('/api/v1/dashboard')
+            ->assertStatus(401)
+            ->assertJson(['message' => 'Unauthenticated.']);
+
+        $pending = User::factory()->create(['verification_status' => VerificationStatus::Pending]);
+        Sanctum::actingAs($pending);
+        $this->get('/api/v1/dashboard')
+            ->assertStatus(403)
+            ->assertJsonPath('verification_status', 'pending');
+
+        $warga = User::factory()->create(['verification_status' => VerificationStatus::Approved, 'role' => Role::Warga]);
+        Sanctum::actingAs($warga);
+        $this->get('/api/v1/admin/dashboard')
+            ->assertStatus(403)
+            ->assertJson(['message' => 'Akses ditolak.']);
+    }
+
+    public function test_deactivated_user_token_is_immediately_rejected_with_403(): void
+    {
+        $user = User::factory()->create(['is_active' => true]);
+        $token = $user->createToken('mobile')->plainTextToken;
+
+        $user->update(['is_active' => false]);
+
+        $this->withToken($token)
+            ->getJson('/api/v1/me')
+            ->assertStatus(403)
+            ->assertJson(['message' => 'Akun Anda tidak aktif.']);
+    }
+
+    public function test_api_responses_include_security_headers(): void
+    {
+        $this->getJson('/api/v1/verify/tidak-ada')
+            ->assertStatus(404)
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    }
+
+    public function test_family_and_member_serialization_hides_sensitive_identity_columns(): void
+    {
+        $family = Family::factory()->create(['no_kk' => '3273010101014444']);
+        $member = FamilyMember::factory()->create([
+            'family_id' => $family->id,
+            'nik' => '3273010101014445',
+        ]);
+
+        $familyArray = $family->fresh()->toArray();
+        $memberArray = $member->fresh()->toArray();
+
+        $this->assertArrayNotHasKey('no_kk', $familyArray);
+        $this->assertArrayNotHasKey('no_kk_hash', $familyArray);
+        $this->assertArrayNotHasKey('no_kk_encrypted', $familyArray);
+
+        $this->assertArrayNotHasKey('nik', $memberArray);
+        $this->assertArrayNotHasKey('nik_hash', $memberArray);
+        $this->assertArrayNotHasKey('nik_encrypted', $memberArray);
+    }
+
+    public function test_underage_unmarried_verification_submit_returns_422_and_cleans_up_files(): void
+    {
+        Storage::fake('local');
+        $user = User::factory()->unverified()->create();
+        Sanctum::actingAs($user);
+
+        $response = $this->post('/api/v1/verification', [
+            'ktp_nik' => '3273010101017777',
+            'ktp_gender' => 'L',
+            'ktp_birth_date' => now()->subYears(12)->toDateString(),
+            'ktp_relationship' => 'anak',
+            'kk_photo' => UploadedFile::fake()->image('kk.jpg'),
+            'ktp_photo' => UploadedFile::fake()->image('ktp.jpg'),
+        ], ['Accept' => 'application/json']);
+
+        $response->assertStatus(422)->assertJsonValidationErrors(['verification']);
+        $this->assertDatabaseCount('data_update_requests', 0);
+        $this->assertSame([], Storage::disk('local')->allFiles("verifications/{$user->id}"));
+    }
+
+    public function test_data_update_document_is_accessible_to_owner_and_pengurus_only(): void
+    {
+        Storage::fake('local');
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        $admin = User::factory()->pengurus()->create();
+
+        $docPath = UploadedFile::fake()->create('akta.pdf', 50, 'application/pdf')
+            ->store("change-requests/{$owner->family_id}", 'local');
+
+        $update = DataUpdateRequest::create([
+            'family_id' => $owner->family_id,
+            'requested_by' => $owner->id,
+            'change_type' => ChangeType::Kelahiran,
+            'payload' => ['description' => 'Kelahiran anak'],
+            'supporting_doc_path' => $docPath,
+            'status' => RequestStatus::Pending,
+        ]);
+
+        Sanctum::actingAs($owner);
+        $this->get('/api/v1/data-updates/'.$update->id.'/document')->assertOk();
+
+        Sanctum::actingAs($other);
+        $this->get('/api/v1/data-updates/'.$update->id.'/document')->assertForbidden();
+
+        Sanctum::actingAs($admin);
+        $this->get('/api/v1/admin/data-updates/'.$update->id.'/document')->assertOk();
+    }
+
+    public function test_updating_non_identity_fields_preserves_hash_and_encrypted_values(): void
+    {
+        $family = Family::factory()->create(['no_kk' => '3273010101016666']);
+        $member = FamilyMember::factory()->create([
+            'family_id' => $family->id,
+            'nik' => '3273010101016667',
+        ]);
+
+        $originalFamilyHash = $family->no_kk_hash;
+        $originalFamilyEncrypted = $family->no_kk_encrypted;
+        $originalMemberHash = $member->nik_hash;
+        $originalMemberEncrypted = $member->nik_encrypted;
+
+        $family->update(['head_of_family_name' => 'Nama Baru']);
+        $member->update(['occupation' => 'Wiraswasta']);
+
+        $family->refresh();
+        $member->refresh();
+
+        $this->assertSame($originalFamilyHash, $family->no_kk_hash);
+        $this->assertSame($originalFamilyEncrypted, $family->no_kk_encrypted);
+        $this->assertSame($originalMemberHash, $member->nik_hash);
+        $this->assertSame($originalMemberEncrypted, $member->nik_encrypted);
+    }
+
+    public function test_deleting_records_cleans_up_private_files(): void
+    {
+        Storage::fake('local');
+        $user = User::factory()->create();
+
+        $complaintPath = UploadedFile::fake()->image('aduan.jpg')->store("complaints/{$user->family_id}", 'local');
+        $complaint = Complaint::factory()->create([
+            'family_id' => $user->family_id,
+            'reported_by' => $user->id,
+            'photo_path' => $complaintPath,
+        ]);
+
+        $bill = DuesBill::factory()->create(['family_id' => $user->family_id]);
+        $proofPath = UploadedFile::fake()->create('bukti.pdf', 50, 'application/pdf')->store("dues/{$user->family_id}", 'local');
+        $payment = DuesPayment::factory()->create([
+            'dues_bill_id' => $bill->id,
+            'proof_path' => $proofPath,
+        ]);
+
+        $complaint->delete();
+        $payment->delete();
+
+        Storage::disk('local')->assertMissing($complaintPath);
+        Storage::disk('local')->assertMissing($proofPath);
+    }
+
+    public function test_admin_families_search_matches_exact_16_digit_no_kk_hash(): void
+    {
+        $admin = User::factory()->pengurus()->create();
+        $target = Family::factory()->create([
+            'no_kk' => '3273010101019876',
+            'head_of_family_name' => 'Keluarga Target',
+        ]);
+        Family::factory()->create([
+            'no_kk' => '3273010101011111',
+            'head_of_family_name' => 'Keluarga Lain',
+        ]);
+
+        Sanctum::actingAs($admin);
+
+        $this->getJson('/api/v1/admin/families?q=3273010101019876')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $target->id);
+    }
+
+    public function test_database_seeder_syncs_letter_sequence_and_pending_verification_queue(): void
+    {
+        Storage::fake('local');
+        $this->seed(DatabaseSeeder::class);
+
+        $admin = User::where('email', 'ketua@srt.test')->firstOrFail();
+        $pendingLetter = LetterRequest::where('status', LetterStatus::MenungguVerifikasi)->firstOrFail();
+
+        $approved = app(LetterWorkflowService::class)->approve($pendingLetter, $admin);
+        $this->assertStringStartsWith('002/', $approved->letter_number);
+
+        Sanctum::actingAs($admin);
+        $queue = $this->getJson('/api/v1/admin/queue')->assertOk();
+
+        $this->assertGreaterThanOrEqual(1, $queue->json('counts.verifikasi'));
+        $this->assertTrue(
+            collect($queue->json('data'))->contains(
+                fn (array $item): bool => $item['type'] === 'verifikasi' && $item['title'] === 'Calon Warga'
+            )
+        );
     }
 }

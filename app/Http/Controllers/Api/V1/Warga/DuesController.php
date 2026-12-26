@@ -12,13 +12,14 @@ use App\Services\ImageUploadService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class DuesController extends ApiController
 {
     public function index(Request $request): JsonResponse
     {
         $query = DuesBill::where('family_id', $request->user()->family_id)
-            ->with('pendingPayment')
+            ->with(['pendingPayment', 'family'])
             ->latest('period_start')
             ->latest('id');
 
@@ -57,8 +58,15 @@ class DuesController extends ApiController
     {
         $this->authorize('pay', $tagihan);
 
-        $proofPath = $images->storeImageOrFile($request->file('proof'), 'dues/payments', 'local', 'proof');
-        $service->submit($tagihan, $request->user(), (int) $request->paid_amount, CarbonImmutable::parse($request->paid_at), $proofPath);
+        $proofPath = $images->storeImageOrFile($request->file('proof'), "dues/{$tagihan->family_id}", 'local', 'proof');
+
+        try {
+            $service->submit($tagihan, $request->user(), (int) $request->paid_amount, CarbonImmutable::parse($request->paid_at), $proofPath);
+        } catch (\Throwable $e) {
+            Storage::disk('local')->delete($proofPath);
+
+            throw $e;
+        }
 
         return $this->ok(['bill' => $this->billPayload($tagihan->fresh(['payments.verifier', 'pendingPayment', 'family']), true)]);
     }

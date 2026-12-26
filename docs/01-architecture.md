@@ -4,24 +4,23 @@
 | Komponen | Pilihan |
 |---|---|
 | Bahasa | PHP 8.4.x |
-| Framework | Laravel 12 |
-| UI | Blade + Tailwind (Breeze) |
-| Interaktif | Alpine.js (selektif, via Vite) |
+| Framework | Laravel 12 (API-only `/api/v1` + Sanctum) |
+| Klien | Aplikasi Mobile Flutter (`mobile/`) |
+| View Minimal | Blade mandiri hanya untuk PDF surat (DomPDF) & halaman publik verifikasi QR (`/verify/{token}`) |
 | DB | MySQL 8 (`srt`) |
-| Asset | Vite + Node |
 | TZ / Locale | `Asia/Jakarta` / `id` |
 
 ## Layer
 ```
-Route -> [web | auth | verified | role:pengurus] -> Controller
-      -> FormRequest (validasi) -> Service (domain) -> Model -> MySQL / Storage -> Blade
+Route (/api/v1/*) -> [api | auth:sanctum | active | verified | role:pengurus] -> ApiController
+      -> FormRequest (validasi) -> Service (domain) -> Model -> MySQL / Storage -> JSON
 ```
 
 Aturan:
+- Backend beroperasi sebagai Laravel REST API (`/api/v1`) untuk mobile, ditambah 1 route publik verifikasi QR (`/verify/{token}`) dan template PDF surat (`resources/views/pdf/letter.blade.php`).
 - Controller tipis; logika domain di `app/Services`.
-- Mutasi status (verifikasi, surat, perubahan data, pengaduan, iuran, laporan tamu) hanya lewat Service.
+- Mutasi status (verifikasi, surat, perubahan data, pengaduan, iuran, laporan tamu) hanya lewat Service dengan transaksi + `lockForUpdate`.
 - Otorisasi lewat Policy (`LetterRequestPolicy`, `FamilyPolicy`, `DataUpdateRequestPolicy`, `ComplaintPolicy`, `DuesBillPolicy`, `DuesPaymentPolicy`, `GuestReportPolicy`).
-- Interaksi ringan memakai Alpine.js; tanpa Livewire/SPA.
 
 ## Struktur Folder (inti)
 ```

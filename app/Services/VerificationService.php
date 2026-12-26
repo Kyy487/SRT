@@ -26,6 +26,15 @@ class VerificationService
 
     public function submit(User $user, array $data, string $kkPath, string $ktpPath): void
     {
+        $relationship = Relationship::from($data['ktp_relationship']);
+        $birth = Carbon::parse($data['ktp_birth_date']);
+
+        if (! $this->eligibility->isEligible($birth, $relationship)) {
+            throw ValidationException::withMessages([
+                'verification' => 'Belum memenuhi syarat verifikasi (harus >=17 tahun atau sudah menikah).',
+            ]);
+        }
+
         $nik = IdentityNumber::normalize($data['ktp_nik']);
 
         $payload = [
@@ -171,21 +180,22 @@ class VerificationService
 
     public function reject(DataUpdateRequest $request, User $actor, string $notes): void
     {
-        $this->guardProcessable($request);
-
         DB::transaction(function () use ($request, $actor, $notes) {
-            $request->update([
+            $locked = DataUpdateRequest::whereKey($request->id)->lockForUpdate()->firstOrFail();
+            $this->guardProcessable($locked);
+
+            $locked->update([
                 'status' => RequestStatus::Rejected,
                 'verified_by' => $actor->id,
                 'admin_notes' => $notes,
             ]);
 
-            $request->requester->update([
+            $locked->requester->update([
                 'verification_status' => VerificationStatus::Rejected,
             ]);
 
-            $this->logger->log($actor, 'verification.reject', $request, 'Verifikasi akun ditolak.', [
-                'user_id' => $request->requested_by,
+            $this->logger->log($actor, 'verification.reject', $locked, 'Verifikasi akun ditolak.', [
+                'user_id' => $locked->requested_by,
                 'notes' => $notes,
             ]);
         });

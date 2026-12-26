@@ -67,8 +67,20 @@ class ApiController extends Controller
 
     protected function familyPayload(Family $family, bool $withMembers = true): array
     {
-        $family->loadMissing('members');
-        $family->loadCount(['members', 'users']);
+        if ($withMembers) {
+            $family->loadMissing(['members' => fn ($query) => $query->where('is_alive', true)]);
+        }
+
+        $missingCounts = [];
+        if ($family->getAttribute('members_count') === null) {
+            $missingCounts['members'] = fn ($query) => $query->where('is_alive', true);
+        }
+        if ($family->getAttribute('users_count') === null) {
+            $missingCounts[] = 'users';
+        }
+        if ($missingCounts !== []) {
+            $family->loadCount($missingCounts);
+        }
 
         $age = app(AgeCategory::class);
 
@@ -79,9 +91,11 @@ class ApiController extends Controller
             'address_block' => $family->address_block,
             'occupancy_label' => $family->occupancy_status->label(),
             'is_bansos_recipient' => (bool) $family->is_bansos_recipient,
-            'members_count' => $family->members_count,
-            'users_count' => $family->users_count,
-            'members' => $withMembers ? $family->members->map(fn (FamilyMember $member) => $this->memberPayload($member, $age))->values() : [],
+            'members_count' => (int) $family->members_count,
+            'users_count' => (int) $family->users_count,
+            'members' => $withMembers
+                ? $family->members->where('is_alive', true)->map(fn (FamilyMember $member) => $this->memberPayload($member, $age))->values()
+                : [],
         ];
     }
 
@@ -165,7 +179,11 @@ class ApiController extends Controller
 
     protected function billPayload(DuesBill $bill, bool $withPayments = false): array
     {
-        $bill->loadMissing(['payments.verifier', 'pendingPayment', 'family']);
+        $relations = ['pendingPayment', 'family'];
+        if ($withPayments) {
+            $relations[] = 'payments.verifier';
+        }
+        $bill->loadMissing($relations);
 
         return [
             'id' => $bill->id,
@@ -200,7 +218,6 @@ class ApiController extends Controller
             'paid_at' => optional($payment->paid_at)->toDateString(),
             'status' => $payment->status->value,
             'status_label' => $payment->status->label(),
-            'proof_path' => $payment->proof_path,
             'has_proof' => ! blank($payment->proof_path),
             'admin_notes' => $payment->admin_notes,
             'note' => $payment->admin_notes,

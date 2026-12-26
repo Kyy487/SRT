@@ -6,10 +6,20 @@ use App\Enums\DuesPaymentStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class DuesPayment extends Model
 {
     use HasFactory;
+
+    protected static function booted(): void
+    {
+        static::deleted(function (self $payment): void {
+            if (! blank($payment->proof_path)) {
+                Storage::disk('local')->delete($payment->proof_path);
+            }
+        });
+    }
 
     protected $fillable = [
         'dues_bill_id',

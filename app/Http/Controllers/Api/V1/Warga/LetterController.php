@@ -13,7 +13,7 @@ class LetterController extends ApiController
 {
     public function index(Request $request): JsonResponse
     {
-        $query = $request->user()->letterRequests()->with('member')->latest();
+        $query = $request->user()->letterRequests()->with(['member', 'user.family'])->latest();
 
         if ($request->filled('status')) {
             $query->where('status', $request->string('status'));
@@ -24,9 +24,10 @@ class LetterController extends ApiController
 
     public function store(StoreLetterRequest $request, ImageUploadService $images): JsonResponse
     {
-        $path = $images->storeImageOrFile($request->file('attachment'), 'letters/attachments', 'local', 'attachment');
+        $user = $request->user();
+        $path = $images->storeImageOrFile($request->file('attachment'), "letters/{$user->id}", 'local', 'attachment');
 
-        $letter = $request->user()->letterRequests()->create([
+        $letter = $user->letterRequests()->create([
             'family_member_id' => $request->integer('family_member_id') ?: null,
             'letter_type' => $request->letter_type,
             'purpose_description' => $request->purpose_description,

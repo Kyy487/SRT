@@ -7,10 +7,27 @@ use App\Enums\RequestStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class DataUpdateRequest extends Model
 {
     use HasFactory;
+
+    protected static function booted(): void
+    {
+        static::deleted(function (self $request): void {
+            $payload = is_array($request->payload) ? $request->payload : [];
+            $paths = array_values(array_unique(array_filter([
+                $request->supporting_doc_path,
+                $payload['kk_photo_path'] ?? null,
+                $payload['ktp_photo_path'] ?? null,
+            ])));
+
+            if ($paths !== []) {
+                Storage::disk('local')->delete($paths);
+            }
+        });
+    }
 
     protected $fillable = [
         'family_id',

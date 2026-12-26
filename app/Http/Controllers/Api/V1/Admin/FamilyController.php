@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Api\V1\ApiController;
 use App\Models\Family;
+use App\Support\IdentityNumber;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -11,12 +12,21 @@ class FamilyController extends ApiController
 {
     public function index(Request $request): JsonResponse
     {
-        $query = Family::query()->withCount(['members', 'users'])->latest();
+        $query = Family::query()
+            ->withCount([
+                'members' => fn ($memberQuery) => $memberQuery->where('is_alive', true),
+                'users',
+            ])
+            ->latest();
 
         if ($search = $request->string('q')->toString()) {
-            $query->where(function ($q) use ($search) {
+            $normalized = IdentityNumber::normalize($search);
+            $noKkHash = strlen((string) $normalized) === 16 ? IdentityNumber::hash($normalized) : null;
+
+            $query->where(function ($q) use ($search, $noKkHash) {
                 $q->where('head_of_family_name', 'like', "%{$search}%")
-                    ->orWhere('address_block', 'like', "%{$search}%");
+                    ->orWhere('address_block', 'like', "%{$search}%")
+                    ->when($noKkHash, fn ($inner) => $inner->orWhere('no_kk_hash', $noKkHash));
             });
         }
 

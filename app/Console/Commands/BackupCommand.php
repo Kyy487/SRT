@@ -48,11 +48,15 @@ class BackupCommand extends Command
             );
 
             foreach ($iterator as $file) {
-                if (! $file->isFile() || str_contains($file->getPathname(), 'backups')) {
+                if (! $file->isFile()) {
                     continue;
                 }
 
-                $relative = str_replace($private.DIRECTORY_SEPARATOR, '', $file->getPathname());
+                $relative = ltrim(str_replace('\\', '/', str_replace($private, '', $file->getPathname())), '/');
+                if ($relative === 'backups' || str_starts_with($relative, 'backups/')) {
+                    continue;
+                }
+
                 $zip->addFile($file->getPathname(), 'private/'.$relative);
             }
         }
@@ -121,12 +125,15 @@ class BackupCommand extends Command
 
         $process->setTimeout(300);
         $process->run(function ($type, $buffer) use ($handle) {
-            fwrite($handle, $buffer);
+            if ($type === Process::OUT) {
+                fwrite($handle, $buffer);
+            }
         });
 
         fclose($handle);
 
         if (! $process->isSuccessful()) {
+            @unlink($path);
             $this->error('mysqldump gagal: '.trim($process->getErrorOutput()));
 
             return false;

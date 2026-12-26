@@ -35,6 +35,10 @@ class AnalyticsService
      */
     public function summary(string $period): array
     {
+        if (! array_key_exists($period, self::periodOptions())) {
+            $period = 'month';
+        }
+
         [$start, $end, $label] = $this->range($period);
         $startDateTime = $start->copy()->startOfDay();
         $endDateTime = $end->copy()->endOfDay();
@@ -49,7 +53,7 @@ class AnalyticsService
         $bansosCount = (int) DB::table('families')->where('is_bansos_recipient', true)->count();
         $familiesCount = (int) $occupancyCounts->sum();
 
-        $ageCounts = $this->ageCounts($startDateTime);
+        $ageCounts = $this->ageCounts();
         $membersCount = (int) collect($ageCounts)->sum('count');
 
         $letterRows = DB::table('letter_requests')
@@ -188,7 +192,7 @@ class AnalyticsService
     /**
      * @return array<int, array{label: string, count: int}>
      */
-    private function ageCounts(Carbon $asOf): array
+    private function ageCounts(): array
     {
         $counts = DB::table('family_members')
             ->where('is_alive', true)

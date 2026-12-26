@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\DuesBillStatus;
 use App\Models\Family;
+use App\Support\CsvSanitizer;
 use Illuminate\Support\Collection;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -23,7 +24,7 @@ class DuesExportService
             ]);
 
             foreach ($bills as $bill) {
-                fputcsv($out, [
+                fputcsv($out, CsvSanitizer::escapeRow([
                     $bill->period_start->toDateString(),
                     $bill->period_end->toDateString(),
                     $bill->frequency->label(),
@@ -36,7 +37,7 @@ class DuesExportService
                     $bill->outstanding(),
                     $bill->status->label(),
                     $bill->due_date->toDateString(),
-                ]);
+                ]));
             }
 
             fclose($out);

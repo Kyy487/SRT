@@ -32,7 +32,9 @@ use App\Models\Family;
 use App\Models\FamilyMember;
 use App\Models\GuestReport;
 use App\Models\LetterRequest;
+use App\Models\LetterSequence;
 use App\Models\User;
+use App\Support\IdentityNumber;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -98,7 +100,7 @@ class DatabaseSeeder extends Seeder
             $families[] = $family;
         }
 
-        User::create([
+        $pendingUser = User::create([
             'family_id' => Family::first()->id,
             'name' => 'Calon Warga',
             'email' => 'pending@srt.test',
@@ -108,9 +110,36 @@ class DatabaseSeeder extends Seeder
             'verification_status' => VerificationStatus::Pending,
         ]);
 
+        $pendingNik = '3273010101010099';
+        $pendingKkPath = $this->demoVerificationPhoto($pendingUser->id, 'kk');
+        $pendingKtpPath = $this->demoVerificationPhoto($pendingUser->id, 'ktp');
+
+        DataUpdateRequest::create([
+            'family_id' => $pendingUser->family_id,
+            'requested_by' => $pendingUser->id,
+            'change_type' => ChangeType::Verifikasi,
+            'payload' => [
+                'nik' => $pendingNik,
+                'nik_hash' => IdentityNumber::hash($pendingNik),
+                'nik_last4' => IdentityNumber::last4($pendingNik),
+                'gender' => Gender::L->value,
+                'birth_date' => '1994-05-15',
+                'relationship' => Relationship::Anak->value,
+                'kk_photo_path' => $pendingKkPath,
+                'ktp_photo_path' => $pendingKtpPath,
+            ],
+            'supporting_doc_path' => $pendingKkPath,
+            'status' => RequestStatus::Pending,
+        ]);
+
         $this->seedDues($families, $warga, $ketua);
         $this->seedComplaints($warga, $ketua);
         $this->seedGuestReports($warga);
+
+        LetterSequence::updateOrCreate(
+            ['year' => 2026],
+            ['last_number' => 1],
+        );
 
         LetterRequest::create([
             'user_id' => $warga[0]->id,
@@ -274,7 +303,7 @@ class DatabaseSeeder extends Seeder
 
         ActivityLog::create([
             'actor_id' => $ketua->id,
-            'action' => 'dues.payment.verified',
+            'action' => 'dues.payment.verify',
             'subject_type' => $verifiedPartial->getMorphClass(),
             'subject_id' => $verifiedPartial->id,
             'description' => 'Verifikasi pembayaran iuran sebagian.',
@@ -355,7 +384,7 @@ class DatabaseSeeder extends Seeder
 
         ActivityLog::create([
             'actor_id' => $warga[0]->id,
-            'action' => 'complaint.created',
+            'action' => 'complaint.create',
             'subject_type' => $baru->getMorphClass(),
             'subject_id' => $baru->id,
             'description' => 'Pengaduan baru dibuat.',
@@ -364,7 +393,7 @@ class DatabaseSeeder extends Seeder
 
         ActivityLog::create([
             'actor_id' => $ketua->id,
-            'action' => 'complaint.status_changed',
+            'action' => 'complaint.status',
             'subject_type' => $diproses->getMorphClass(),
             'subject_id' => $diproses->id,
             'description' => 'Status pengaduan diubah menjadi Diproses.',
@@ -443,6 +472,14 @@ class DatabaseSeeder extends Seeder
     {
         $path = 'dues/seed/bukti.txt';
         Storage::disk('local')->put($path, 'Bukti pembayaran demo SRT Digital.');
+
+        return $path;
+    }
+
+    private function demoVerificationPhoto(int $userId, string $type): string
+    {
+        $path = "verifications/{$userId}/{$type}.jpg";
+        Storage::disk('local')->put($path, 'Foto verifikasi demo SRT Digital.');
 
         return $path;
     }

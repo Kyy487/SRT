@@ -6,8 +6,13 @@ use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    public function test_guest_is_redirected_to_login(): void
+    public function test_root_returns_api_status_json(): void
     {
-        $this->get('/')->assertRedirect(route('login'));
+        $this->get('/')
+            ->assertOk()
+            ->assertExactJson([
+                'status' => 'ok',
+                'service' => 'SRT Digital API',
+            ]);
     }
 }
