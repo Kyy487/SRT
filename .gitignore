@@ -74,3 +74,13 @@ service-account*.json
 /.env.production
 /.env.staging
 /.env.backup
+
+# Local AI & Audit Tooling
+/AGENTS.md
+/boost.json
+/opencode.json
+/.agents/
+/.opencode/
+/rencana-perbaikan-backend-api.md
+/prompt-coding-agent.md
+/backend-audit-report.md
